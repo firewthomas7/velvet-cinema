@@ -1,0 +1,602 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101014">
+<title>Velvet Cinema</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#101014;color:white;font-family:Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.brand{font-size:22px;font-weight:bold;color:#e8b86d}
+button{border:0;border-radius:10px;padding:12px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.language{background:#292832;color:white}
+h1{font-size:25px}
+h2,h3{color:#e8b86d}
+.muted{color:#aaa}
+.section-title{margin:25px 0 15px}
+.movie-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.movie-card{background:#202027;border-radius:14px;overflow:hidden}
+.movie-card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#30303a}
+.movie-info{padding:12px}
+.movie-info h3{font-size:15px;margin:0 0 8px;color:white}
+.movie-info button,.primary{width:100%;background:#d5a65e;color:#151515}
+.empty{text-align:center;color:#aaa;padding:30px 10px;grid-column:1/-1}
+.panel{background:#202027;padding:15px;border-radius:13px;margin:15px 0}
+.screening-card{background:#202027;padding:15px;border-radius:12px;margin-bottom:12px}
+.screening-card button{background:#d5a65e;width:100%;margin-top:10px}
+.row-seats{display:flex;align-items:center;gap:7px;margin:14px 0;flex-wrap:wrap}
+.row-label{width:25px;color:#d5a65e;font-weight:bold}
+.seat{width:35px;height:35px;padding:0;background:#363640;color:white;border-radius:7px;font-size:12px}
+.seat.selected{background:#d5a65e;color:#111}
+.seat.unavailable{background:#6b3030;color:#ddd;cursor:not-allowed}
+.seat.vip{border:1px solid #a17bd5}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#bbb;margin:15px 0}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;border-radius:3px;background:#363640}
+.dot.vip{background:#a17bd5}
+.dot.selected{background:#d5a65e}
+.dot.unavailable{background:#6b3030}
+input{width:100%;padding:13px;margin:10px 0;background:#292832;color:white;border:1px solid #444;border-radius:9px}
+input[type=file]{font-size:13px}
+.bottom-nav{display:flex;justify-content:space-around;background:#202027;padding:12px;margin-top:25px;border-radius:12px}
+.bottom-nav button{background:transparent;color:white}
+#message{color:#e8b86d;margin:15px 0;overflow-wrap:anywhere}
+.hidden{display:none}
+.ticket{background:#202027;padding:15px;border-radius:12px;margin-bottom:12px}
+a{color:#e8b86d}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="brand">VELVET CINEMA</div>
+<button class="language" id="languageButton">አማ</button>
+</header>
+
+<section id="homePage">
+<h1 id="welcomeTitle">Welcome to Velvet Cinema</h1>
+<p class="muted" id="welcomeDescription">Discover movies and book your favourite seats.</p>
+<h2 id="moviesTitle">Now Showing</h2>
+<div class="movie-list" id="movieList">
+<div class="empty">Loading movies...</div>
+</div>
+</section>
+
+<section id="seatPage" class="hidden">
+<button id="backButton" class="language">← Back</button>
+<h2 id="selectedMovieTitle">Select Screening</h2>
+<div class="panel" id="screeningDetails"></div>
+<h3 id="seatTitle">Choose your seats</h3>
+<div class="legend">
+<span><i class="dot"></i> Normal</span>
+<span><i class="dot vip"></i> VIP</span>
+<span><i class="dot selected"></i> Selected</span>
+<span><i class="dot unavailable"></i> Unavailable</span>
+</div>
+<div id="seatLayout"></div>
+<div class="panel">
+<p id="selectedCount">Selected seats: 0</p>
+<p id="totalPrice">Total: 0 ETB</p>
+<button class="primary" id="bookButton">Reserve seats</button>
+</div>
+</section>
+
+<section id="paymentPage" class="hidden">
+<button id="paymentBackButton" class="language">← Back</button>
+<h2 id="paymentTitle">Complete Your Payment</h2>
+<div class="panel">
+<p>Booking: <strong id="paymentBookingNumber"></strong></p>
+<p id="paymentAmount"></p>
+<p id="paymentExpiry"></p>
+</div>
+<h3 id="paymentMethodTitle">Choose Payment Method</h3>
+<div id="paymentMethods"></div>
+<label for="transactionReference">Transaction Reference</label>
+<input id="transactionReference" placeholder="Enter transaction ID">
+<p>Payment Screenshot</p>
+<input id="paymentScreenshot" type="file" accept="image/jpeg,image/png,image/webp">
+<button class="primary" id="submitPaymentButton">Submit Payment</button>
+<p class="muted" id="paymentNote">Payment requires staff approval.</p>
+</section>
+
+<section id="ticketsPage" class="hidden">
+<h2 id="ticketsTitle">My Tickets</h2>
+<div id="ticketList"></div>
+</section>
+
+<div id="message"></div>
+
+<nav class="bottom-nav">
+<button id="homeButton">Home</button>
+<button id="ticketsButton">My Tickets</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+let language="en";
+let screenings=[];
+let currentScreening=null;
+let selectedSeats=[];
+let seatPrices={normal:0,vip:0};
+let currentBooking=null;
+let selectedPaymentMethod=null;
+
+const translations={
+en:{
+welcome:"Welcome to Velvet Cinema",
+description:"Discover movies and book your favourite seats.",
+movies:"Now Showing",choose:"Choose Screening",
+home:"Home",tickets:"My Tickets",loading:"Loading...",
+empty:"No movies available.",error:"Could not load movies.",
+back:"← Back",seatTitle:"Choose your seats",
+reserve:"Reserve seats",selected:"Selected seats",
+total:"Total",normal:"Normal",vip:"VIP",
+reserved:"Seats reserved successfully!",
+login:"Open Velvet Cinema through Telegram.",
+bookingError:"Could not reserve seats.",
+payment:"Complete Your Payment",methods:"Choose Payment Method",
+reference:"Transaction Reference",screenshot:"Payment Screenshot",
+submit:"Submit Payment",paymentNote:"Payment requires staff approval.",
+submitted:"Payment submitted for staff review!",
+chooseMethod:"Please choose a payment method.",
+enterReference:"Please enter the transaction reference.",
+uploadImage:"Please select a payment screenshot.",
+uploading:"Uploading screenshot...",submitting:"Submitting payment...",
+maxSeats:"Maximum 10 seats per booking.",
+ticketsEmpty:"You have no confirmed tickets yet.",
+qr:"View QR Ticket",checked:"Already checked in",
+hold:"Reservation expires"
+},
+am:{
+welcome:"ወደ ቬልቬት ሲኒማ እንኳን በደህና መጡ",
+description:"ፊልሞችን ይመልከቱና ወንበሮችን ይያዙ።",
+movies:"አሁን የሚታዩ ፊልሞች",
+choose:"የማሳያ ሰዓት ይምረጡ",
+home:"መነሻ",tickets:"ትኬቶቼ",loading:"በመጫን ላይ...",
+empty:"በአሁኑ ጊዜ ፊልም የለም።",
+error:"መጫን አልተቻለም።",
+back:"← ተመለስ",seatTitle:"ወንበር ይምረጡ",
+reserve:"ወንበር ያስይዙ",selected:"የተመረጡ ወንበሮች",
+total:"ጠቅላላ",normal:"መደበኛ",vip:"VIP",
+reserved:"ወንበሮች ተይዘዋል!",
+login:"በቴሌግራም ውስጥ ይክፈቱ።",
+bookingError:"ወንበሮችን ማስያዝ አልተቻለም።",
+payment:"ክፍያዎን ያጠናቅቁ",methods:"የክፍያ ዘዴ ይምረጡ",
+reference:"የግብይት ቁጥር",screenshot:"የክፍያ ማረጋገጫ ፎቶ",
+submit:"ክፍያ ያስገቡ",paymentNote:"ክፍያው በሰራተኞች ይጸድቃል።",
+submitted:"ክፍያው ለማረጋገጫ ተልኳል!",
+chooseMethod:"የክፍያ ዘዴ ይምረጡ።",
+enterReference:"የግብይት ቁጥሩን ያስገቡ።",
+uploadImage:"የክፍያ ማረጋገጫ ፎቶ ይምረጡ።",
+uploading:"ፎቶው በመጫን ላይ...",
+submitting:"ክፍያ በመላክ ላይ...",
+maxSeats:"በአንድ ማስያዣ ከ10 ወንበሮች በላይ አይቻልም።",
+ticketsEmpty:"የተረጋገጠ ትኬት የለዎትም።",
+qr:"QR ትኬት ይመልከቱ",checked:"ተመዝግበዋል",
+hold:"ማስያዣው የሚያበቃበት"
+}
+};
+
+function t(key){return translations[language][key]||key;}
+
+async function apiRequest(url,options={}){
+const initData=tg?.initData||"";
+if(!initData)throw new Error(t("login"));
+
+const headers={
+"X-Telegram-Init-Data":initData,
+...options.headers
+};
+
+if(!(options.body instanceof FormData)){
+headers["Content-Type"]="application/json";
+}
+
+const response=await fetch(url,{...options,headers});
+const result=await response.json();
+
+if(!response.ok)throw new Error(result.detail||"Request failed");
+return result;
+}
+
+function showMessage(message){
+document.getElementById("message").textContent=message;
+}
+
+function showPage(page){
+["homePage","seatPage","paymentPage","ticketsPage"].forEach(id=>{
+document.getElementById(id).classList.toggle("hidden",id!==page);
+});
+showMessage("");
+}
+
+function setLanguage(){
+document.getElementById("welcomeTitle").textContent=t("welcome");
+document.getElementById("welcomeDescription").textContent=t("description");
+document.getElementById("moviesTitle").textContent=t("movies");
+document.getElementById("homeButton").textContent=t("home");
+document.getElementById("ticketsButton").textContent=t("tickets");
+document.getElementById("ticketsTitle").textContent=t("tickets");
+document.getElementById("languageButton").textContent=language==="en"?"አማ":"EN";
+document.getElementById("backButton").textContent=t("back");
+document.getElementById("paymentBackButton").textContent=t("back");
+document.getElementById("seatTitle").textContent=t("seatTitle");
+document.getElementById("bookButton").textContent=t("reserve");
+document.getElementById("paymentTitle").textContent=t("payment");
+document.getElementById("paymentMethodTitle").textContent=t("methods");
+document.getElementById("transactionReference").placeholder=t("reference");
+document.getElementById("submitPaymentButton").textContent=t("submit");
+document.getElementById("paymentNote").textContent=t("paymentNote");
+updateSelectionSummary();
+}
+
+function formatDate(value){
+return new Date(value).toLocaleString(language==="am"?"am-ET":"en-ET",{dateStyle:"medium",timeStyle:"short"});
+}
+
+async function loadMovies(){
+const list=document.getElementById("movieList");
+list.innerHTML=`<div class="empty">${t("loading")}</div>`;
+
+try{
+screenings=await apiRequest("/customer/screenings");
+list.innerHTML="";
+
+if(!screenings.length){
+list.innerHTML=`<div class="empty">${t("empty")}</div>`;
+return;
+}
+
+screenings.forEach(item=>{
+const card=document.createElement("article");
+card.className="movie-card";
+
+const img=document.createElement("img");
+img.src=item.poster_url||"";
+img.alt=item.title_en;
+
+const info=document.createElement("div");
+info.className="movie-info";
+
+const title=document.createElement("h3");
+title.textContent=language==="am"?(item.title_am||item.title_en):item.title_en;
+
+const date=document.createElement("p");
+date.className="muted";
+date.textContent=formatDate(item.starts_at);
+
+const button=document.createElement("button");
+button.textContent=t("choose");
+button.onclick=()=>openScreening(item);
+
+info.append(title,date,button);
+card.append(img,info);
+list.appendChild(card);
+});
+}catch(error){
+list.innerHTML=`<div class="empty">${error.message||t("error")}</div>`;
+}
+}
+
+async function openScreening(screening){
+currentScreening=screening;
+selectedSeats=[];
+seatPrices={normal:Number(screening.normal_price),vip:Number(screening.vip_price)};
+
+showPage("seatPage");
+
+document.getElementById("selectedMovieTitle").textContent=
+language==="am"?(screening.title_am||screening.title_en):screening.title_en;
+
+document.getElementById("screeningDetails").textContent=
+formatDate(screening.starts_at)+
+" | Normal: "+seatPrices.normal+" ETB | VIP: "+seatPrices.vip+" ETB";
+
+await loadSeats();
+}
+
+async function loadSeats(){
+const layout=document.getElementById("seatLayout");
+layout.innerHTML="<p>Loading seats...</p>";
+
+try{
+const rows=await apiRequest(`/customer/screenings/${currentScreening.screening_id}/seats`);
+layout.innerHTML="";
+
+rows.forEach(row=>{
+const container=document.createElement("div");
+container.className="row-seats";
+
+const label=document.createElement("span");
+label.className="row-label";
+label.textContent=row.row;
+container.appendChild(label);
+
+row.seats.forEach(seat=>{
+const button=document.createElement("button");
+button.className="seat";
+button.textContent=seat.number;
+button.title=seat.label+" - "+seat.category;
+
+if(seat.category==="vip")button.classList.add("vip");
+
+if(!seat.available){
+button.classList.add("unavailable");
+button.disabled=true;
+}
+
+button.onclick=()=>{
+const exists=selectedSeats.some(item=>item.id===seat.id);
+
+if(exists){
+selectedSeats=selectedSeats.filter(item=>item.id!==seat.id);
+button.classList.remove("selected");
+}else{
+if(selectedSeats.length>=10){
+showMessage(t("maxSeats"));
+return;
+}
+selectedSeats.push(seat);
+button.classList.add("selected");
+}
+
+updateSelectionSummary();
+};
+
+container.appendChild(button);
+});
+
+layout.appendChild(container);
+});
+
+updateSelectionSummary();
+}catch(error){
+layout.textContent=error.message;
+}
+}
+
+function updateSelectionSummary(){
+const total=selectedSeats.reduce(
+(sum,seat)=>sum+(seat.category==="vip"?seatPrices.vip:seatPrices.normal),0);
+
+document.getElementById("selectedCount").textContent=t("selected")+": "+selectedSeats.length;
+document.getElementById("totalPrice").textContent=t("total")+": "+total.toFixed(2)+" ETB";
+}
+
+async function reserveSeats(){
+if(!currentScreening||!selectedSeats.length){
+showMessage("Please select at least one seat.");
+return;
+}
+
+const button=document.getElementById("bookButton");
+button.disabled=true;
+
+try{
+const result=await apiRequest("/customer/bookings",{
+method:"POST",
+body:JSON.stringify({
+screening_id:currentScreening.screening_id,
+seat_ids:selectedSeats.map(seat=>seat.id)
+})
+});
+
+currentBooking=result;
+selectedPaymentMethod=null;
+
+document.getElementById("paymentBookingNumber").textContent=result.booking_number;
+document.getElementById("paymentAmount").textContent="Total: "+result.total_amount+" ETB";
+document.getElementById("paymentExpiry").textContent=
+t("hold")+": "+(result.hold_expires_at?formatDate(result.hold_expires_at):"");
+
+document.getElementById("transactionReference").value="";
+document.getElementById("paymentScreenshot").value="";
+
+showPage("paymentPage");
+await loadPaymentMethods();
+
+}catch(error){
+showMessage(error.message||t("bookingError"));
+await loadSeats();
+}finally{
+button.disabled=false;
+}
+}
+
+async function loadPaymentMethods(){
+const container=document.getElementById("paymentMethods");
+container.innerHTML="<p>Loading payment methods...</p>";
+
+try{
+const methods=await apiRequest("/payments/methods");
+container.innerHTML="";
+
+if(!methods.length){
+container.textContent="No payment methods are available. Contact cinema staff.";
+return;
+}
+
+methods.forEach(method=>{
+const button=document.createElement("button");
+button.className="language";
+button.style.display="block";
+button.style.width="100%";
+button.style.marginBottom="10px";
+
+button.textContent=method.name+" | "+method.account_name+" | "+method.account_number;
+
+button.onclick=()=>{
+selectedPaymentMethod=method;
+container.querySelectorAll("button").forEach(b=>b.style.border="");
+button.style.border="2px solid #d5a65e";
+showMessage("Selected: "+method.name);
+};
+
+container.appendChild(button);
+});
+}catch(error){
+container.textContent=error.message;
+}
+}
+
+async function submitPayment(){
+if(!currentBooking)return showMessage("Booking information is missing.");
+if(!selectedPaymentMethod)return showMessage(t("chooseMethod"));
+
+const reference=document.getElementById("transactionReference").value.trim();
+const file=document.getElementById("paymentScreenshot").files[0];
+
+if(!reference)return showMessage(t("enterReference"));
+if(!file)return showMessage(t("uploadImage"));
+
+if(file.size>5*1024*1024)return showMessage("Screenshot must be under 5 MB.");
+
+const button=document.getElementById("submitPaymentButton");
+button.disabled=true;
+
+try{
+button.textContent=t("uploading");
+
+const formData=new FormData();
+formData.append("file",file);
+
+const upload=await apiRequest("/payments/upload-screenshot",{
+method:"POST",
+body:formData
+});
+
+button.textContent=t("submitting");
+
+const result=await apiRequest("/payments/submit",{
+method:"POST",
+body:JSON.stringify({
+booking_number:currentBooking.booking_number,
+method_id:selectedPaymentMethod.id,
+transaction_reference:reference,
+screenshot_key:upload.screenshot_key
+})
+});
+
+showMessage(t("submitted")+" Booking: "+currentBooking.booking_number);
+currentBooking=null;
+selectedPaymentMethod=null;
+showPage("homePage");
+await loadMovies();
+
+}catch(error){
+showMessage(error.message);
+}finally{
+button.disabled=false;
+button.textContent=t("submit");
+}
+}
+
+async function loadTickets(){
+const container=document.getElementById("ticketList");
+container.innerHTML="<p>Loading tickets...</p>";
+
+try{
+const tickets=await apiRequest("/customer/tickets");
+container.innerHTML="";
+
+if(!tickets.length){
+container.textContent=t("ticketsEmpty");
+return;
+}
+
+tickets.forEach(ticket=>{
+const card=document.createElement("div");
+card.className="ticket";
+
+const title=document.createElement("h3");
+title.textContent=ticket.movie_title;
+
+const number=document.createElement("p");
+number.textContent="Booking: "+ticket.booking_number;
+
+const date=document.createElement("p");
+date.textContent=formatDate(ticket.starts_at);
+
+const seats=document.createElement("p");
+seats.textContent="Seats: "+ticket.seats;
+
+const status=document.createElement("p");
+status.textContent=ticket.checked_in?t("checked"):"Confirmed";
+
+card.append(title,number,date,seats,status);
+
+if(!ticket.checked_in){
+const qrButton=document.createElement("button");
+qrButton.className="primary";
+qrButton.textContent=t("qr");
+
+qrButton.onclick=async()=>{
+try{
+const response=await fetch(`/customer/tickets/${encodeURIComponent(ticket.booking_number)}/qr`,{
+headers:{"X-Telegram-Init-Data":tg?.initData||""}
+});
+
+if(!response.ok)throw new Error("Could not load ticket QR.");
+
+const blob=await response.blob();
+const image=document.createElement("img");
+image.src=URL.createObjectURL(blob);
+image.alt="Ticket QR";
+image.style.width="220px";
+image.style.display="block";
+image.style.margin="15px auto";
+
+card.appendChild(image);
+qrButton.disabled=true;
+}catch(error){showMessage(error.message);}
+};
+
+card.appendChild(qrButton);
+}
+
+container.appendChild(card);
+});
+}catch(error){
+container.textContent=error.message;
+}
+}
+
+document.getElementById("languageButton").onclick=()=>{
+language=language==="en"?"am":"en";
+setLanguage();
+loadMovies();
+};
+
+document.getElementById("backButton").onclick=()=>showPage("homePage");
+document.getElementById("paymentBackButton").onclick=()=>{
+showPage("seatPage");
+showMessage("Your booking is still held. Complete payment before expiry.");
+};
+
+document.getElementById("bookButton").onclick=reserveSeats;
+document.getElementById("submitPaymentButton").onclick=submitPayment;
+
+document.getElementById("homeButton").onclick=()=>{
+showPage("homePage");
+loadMovies();
+};
+
+document.getElementById("ticketsButton").onclick=async()=>{
+showPage("ticketsPage");
+await loadTickets();
+};
+
+setLanguage();
+loadMovies();
+</script>
+</body>
+</html>
