@@ -62,7 +62,7 @@ def add_row(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         row = create_row(db, data.name, data.sort_order)
         return {"success": True, "row_id": row.id, "name": row.name}
@@ -77,7 +77,7 @@ def edit_row(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         row = rename_row(db, row_id, data.name)
         return {"success": True, "row_id": row.id, "name": row.name}
@@ -91,7 +91,7 @@ def remove_row(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         delete_empty_row(db, row_id)
         return {"success": True}
@@ -105,7 +105,7 @@ def add_chair(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         seat = add_seat(db, data.row_id, data.number, data.category)
         return {"success": True, "seat_id": seat.id}
@@ -120,7 +120,7 @@ def change_category(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         seat = update_seat_category(db, seat_id, data.category)
         return {"success": True, "category": seat.category}
@@ -135,7 +135,7 @@ def change_seat_status(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         seat = set_seat_active(db, seat_id, data.active)
         return {"success": True, "active": seat.is_active}
