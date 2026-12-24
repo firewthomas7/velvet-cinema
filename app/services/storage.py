@@ -138,3 +138,40 @@ def create_payment_screenshot_url(object_key: str, expires_seconds: int = 300):
         )
     except (BotoCoreError, ClientError) as error:
         raise RuntimeError("Could not create screenshot viewing link") from error
+
+
+
+def upload_movie_poster(file_bytes: bytes, content_type: str):
+    """Validate and store a movie poster; return a durable object key."""
+    if content_type not in ALLOWED_TYPES:
+        raise ValueError("Only JPG, PNG and WEBP images are allowed")
+    if not file_bytes or len(file_bytes) > MAX_FILE_SIZE:
+        raise ValueError("Poster must be smaller than 5 MB")
+    try:
+        image = Image.open(BytesIO(file_bytes))
+        actual_format = image.format
+        image.verify()
+    except Exception as error:
+        raise ValueError("Invalid poster image") from error
+    if actual_format != ALLOWED_TYPES[content_type][1]:
+        raise ValueError("Image content does not match its file type")
+    extension = ALLOWED_TYPES[content_type][0]
+    object_key = f"movie-posters/{uuid.uuid4().hex}.{extension}"
+    try:
+        get_s3_client().put_object(
+            Bucket=S3_BUCKET, Key=object_key, Body=file_bytes,
+            ContentType=content_type, CacheControl="public, max-age=86400",
+        )
+        return object_key
+    except (BotoCoreError, ClientError) as error:
+        raise RuntimeError("Could not upload movie poster") from error
+
+
+def get_movie_poster(object_key: str):
+    if not object_key or not object_key.startswith("movie-posters/"):
+        raise ValueError("Invalid movie poster key")
+    try:
+        response = get_s3_client().get_object(Bucket=S3_BUCKET, Key=object_key)
+        return response["Body"].read(), response.get("ContentType", "image/jpeg")
+    except (BotoCoreError, ClientError) as error:
+        raise RuntimeError("Could not load movie poster") from error
