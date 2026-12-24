@@ -585,7 +585,7 @@ container.textContent=error.message;
 let adminProfile=null;
 let activeAdminTab="overview";
 const adminTabDefinitions=[
-  ["overview","Overview",null],
+  ["overview","Overview","view_reports"],
   ["payments","Payments","verify_payments"],
   ["movies","Movies","manage_movies"],
   ["screenings","Screenings","manage_screenings"],
@@ -624,6 +624,7 @@ function renderAdminTabs(){
   tabs.innerHTML="";
   adminTabDefinitions.forEach(([key,label,permission])=>{
     if(permission && !adminAllowed(permission))return;
+    if((key==="staff" || key==="settings") && !adminProfile.is_superadmin)return;
     const button=document.createElement("button");
     button.textContent=label;
     button.className=key===activeAdminTab?"primary":"language";
@@ -644,7 +645,8 @@ async function loadAdminTab(tab){
       if(!items.length)content.innerHTML+='<p class="muted">No payments waiting for review.</p>';
       items.forEach(item=>{
         const card=document.createElement("div");card.className="panel";
-        card.innerHTML='<h3>'+adminEscape(item.customer_name)+' · '+adminEscape(item.amount)+' ETB</h3><p>Booking: '+adminEscape(item.booking_number)+'</p><p>Movie: '+adminEscape(item.movie_title)+'</p><p>Method: '+adminEscape(item.payment_method)+'</p><p>Transaction: '+adminEscape(item.transaction_reference)+'</p><p>Account: '+adminEscape(item.account_name)+' · '+adminEscape(item.account_number)+'</p><p class="muted">Screenshot key: '+adminEscape(item.screenshot_key)+'</p><input class="review-note" placeholder="Optional rejection reason"><button class="primary approve-payment">Approve</button> <button class="language reject-payment">Reject</button>';
+        card.innerHTML='<h3>'+adminEscape(item.customer_name)+' · '+adminEscape(item.amount)+' ETB</h3><p>Booking: '+adminEscape(item.booking_number)+'</p><p>Movie: '+adminEscape(item.movie_title)+'</p><p>Method: '+adminEscape(item.payment_method)+'</p><p>Transaction: '+adminEscape(item.transaction_reference)+'</p><p>Account: '+adminEscape(item.account_name)+' · '+adminEscape(item.account_number)+'</p><p class="muted">Payment proof: <button class="language show-payment-image">View Screenshot</button><div class="payment-image-area"></div><input class="review-note" placeholder="Optional rejection reason"><button class="primary approve-payment">Approve</button> <button class="language reject-payment">Reject</button>';
+        card.querySelector(".show-payment-image").onclick=async()=>{try{const data=await apiRequest("/payments/"+item.payment_id+"/screenshot");const image=document.createElement("img");image.src=data.url;image.alt="Payment screenshot";image.style.width="100%";image.style.maxWidth="420px";image.style.display="block";image.style.marginTop="12px";const area=card.querySelector(".payment-image-area");area.innerHTML="";area.appendChild(image);}catch(error){showMessage(error.message);}};
         card.querySelector(".approve-payment").onclick=()=>reviewAdminPayment(item.payment_id,true,"");
         card.querySelector(".reject-payment").onclick=()=>reviewAdminPayment(item.payment_id,false,card.querySelector(".review-note").value);
         content.appendChild(card);
