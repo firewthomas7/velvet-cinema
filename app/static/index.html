@@ -597,7 +597,8 @@ const adminTabDefinitions=[
   ["staff","Staff","manage_staff"],
   ["methods","Payment Methods","manage_payment_methods"],
   ["settings","Settings","manage_settings"],
-  ["reports","Reports","view_reports"]
+  ["reports","Reports","view_reports"],
+  ["audit","Audit Log",null]
 ];
 
 function adminEscape(value){
@@ -641,7 +642,7 @@ function renderAdminTabs(){
   tabs.innerHTML="";
   adminTabDefinitions.forEach(([key,label,permission])=>{
     if(permission && !adminAllowed(permission) && !(key==="bookings" && adminAllowed("manage_bookings")))return;
-    if(key==="staff" && !adminProfile.is_superadmin)return;
+    if((key==="staff" || key==="audit") && !adminProfile.is_superadmin)return;
     const button=document.createElement("button");
     button.textContent=label;
     button.className=key===activeAdminTab?"primary":"language";
@@ -781,6 +782,20 @@ async function loadAdminTab(tab){
       const result=await apiRequest("/admin/settings/hold-duration");
       content.innerHTML='<h3>Booking Hold Duration</h3><div class="panel"><p>Current: '+result.hold_minutes+' minutes</p><input id="holdMinutes" type="number" min="5" max="120" value="'+result.hold_minutes+'"><button class="primary" id="saveHoldButton">Save Hold Duration</button></div>';
       document.getElementById("saveHoldButton").onclick=async()=>{await apiRequest("/admin/settings/hold-duration",{method:"PATCH",body:JSON.stringify({minutes:Number(document.getElementById("holdMinutes").value)})});await loadAdminTab("settings");};
+    }else if(tab==="audit"){
+      const events=await apiRequest("/admin/audit");
+      content.innerHTML="<h3>Recent Audit Events (latest 200)</h3>";
+      if(!events.length)content.innerHTML+="<p class=\\"muted\\">No audit events recorded.</p>";
+      events.forEach(event=>{
+        const card=document.createElement("div");card.className="panel";
+        const heading=document.createElement("h3");heading.textContent=event.action;
+        const details=document.createElement("pre");details.style.whiteSpace="pre-wrap";details.style.overflowWrap="anywhere";
+        let parsed=event.details;
+        try{if(parsed)parsed=JSON.parse(parsed);}catch(error){}
+        details.textContent=JSON.stringify({actor_telegram_id:event.actor_telegram_id,entity_type:event.entity_type,entity_id:event.entity_id,details:parsed},null,2);
+        const date=document.createElement("p");date.className="muted";date.textContent=event.created_at?new Date(event.created_at).toLocaleString():"";
+        card.append(heading,date,details);content.appendChild(card);
+      });
     }else if(tab==="reports"){
       const summary=await apiRequest("/admin/reports/summary");
       content.innerHTML='<h3>Reports</h3><div class="panel"><pre style="white-space:pre-wrap">'+adminEscape(JSON.stringify(summary,null,2))+'</pre><button class="primary" id="downloadReportButton">Download Excel</button></div>';
