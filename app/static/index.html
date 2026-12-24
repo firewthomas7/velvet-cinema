@@ -428,7 +428,7 @@ const container=document.getElementById("paymentMethods");
 container.innerHTML="<p>Loading payment methods...</p>";
 
 try{
-const methods=await apiRequest("/payments/methods");
+const methods=await apiRequest("/payments/methods/manage");
 container.innerHTML="";
 
 if(!methods.length){
@@ -710,7 +710,7 @@ async function loadAdminTab(tab){
     }else if(tab==="methods"){
       const methods=await apiRequest("/payments/methods");
       content.innerHTML='<h3>Payment Methods</h3><div class="panel"><input id="methodName" placeholder="Method name (Telebirr, CBE)"><input id="methodAccountName" placeholder="Account holder name"><input id="methodAccountNumber" placeholder="Account number"><button class="primary" id="addMethodButton">Add Payment Method</button></div>';
-      methods.forEach(m=>{const card=document.createElement("div");card.className="panel";card.textContent=m.name+" · "+m.account_name+" · "+m.account_number;content.appendChild(card);});
+      methods.forEach(m=>{const card=document.createElement("div");card.className="panel";const label=document.createElement("p");label.textContent=m.name+" · "+m.account_name+" · "+m.account_number+" · "+(m.is_active?"Active":"Inactive");card.appendChild(label);const toggle=document.createElement("button");toggle.className="language";toggle.textContent=m.is_active?"Deactivate":"Activate";toggle.onclick=async()=>{try{await apiRequest("/payments/methods/"+m.id,{method:"PATCH",body:JSON.stringify({active:!m.is_active})});await loadAdminTab("methods");}catch(error){showMessage(error.message);}};card.appendChild(toggle);content.appendChild(card);});
       document.getElementById("addMethodButton").onclick=createAdminMethod;
     }else if(tab==="settings"){
       const result=await apiRequest("/admin/settings/hold-duration");
