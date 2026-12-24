@@ -224,7 +224,7 @@ document.getElementById("message").textContent=message;
 }
 
 function showPage(page){
-["homePage","seatPage","paymentPage","ticketsPage"].forEach(id=>{
+["homePage","seatPage","paymentPage","ticketsPage","adminPage"].forEach(id=>{
 document.getElementById(id).classList.toggle("hidden",id!==page);
 });
 showMessage("");
@@ -624,7 +624,7 @@ function renderAdminTabs(){
   const tabs=document.getElementById("adminTabs");
   tabs.innerHTML="";
   adminTabDefinitions.forEach(([key,label,permission])=>{
-    if(permission && !adminAllowed(permission))return;
+    if(permission && !adminAllowed(permission) && !(key==="bookings" && adminAllowed("manage_bookings")))return;
     if((key==="staff" || key==="settings") && !adminProfile.is_superadmin)return;
     const button=document.createElement("button");
     button.textContent=label;
