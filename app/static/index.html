@@ -671,7 +671,7 @@ async function loadAdminTab(tab){
       content.innerHTML='<div class="panel"><h3>Booking Summary</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+adminEscape(JSON.stringify(summary,null,2))+'</pre></div>';
     }else if(tab==="scan"){
       content.innerHTML='<h3>Ticket Check-in</h3><div class="panel"><p>Use your phone camera to scan a ticket QR code, or paste its token below.</p><button class="primary" id="startQrCamera">Start Camera Scanner</button><button class="language" id="stopQrCamera">Stop Camera</button><video id="qrCameraPreview" playsinline muted style="display:none;width:100%;max-width:420px;border-radius:12px;margin-top:12px"></video><p id="qrCameraStatus" class="muted"></p><input id="ticketQrToken" placeholder="Paste QR ticket token"><button class="primary" id="scanTicketButton">Verify & Check In</button><div id="scanResult"></div></div>';
-      document.getElementById("scanTicketButton").onclick=submitScannedTicket;
+      document.getElementById("scanTicketButton").onclick=()=>submitScannedTicket();
       document.getElementById("startQrCamera").onclick=startQrCamera;
       document.getElementById("stopQrCamera").onclick=stopQrCamera;
     }else if(tab==="payments"){
