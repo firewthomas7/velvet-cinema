@@ -811,12 +811,13 @@ async function loadAdminTab(tab){
           content.appendChild(card);
         });
       };
+      const bindPaymentFilters=()=>content.querySelectorAll("[data-filter]").forEach(button=>button.onclick=()=>{filter=button.dataset.filter;renderPayments();bindPaymentFilters();});
       renderPayments();
-      content.querySelectorAll("[data-filter]").forEach(button=>button.onclick=()=>{filter=button.dataset.filter;renderPayments();content.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderPayments();});});
+      bindPaymentFilters();
     }else if(tab==="movies"){
       const items=await apiRequest("/admin/movies");
       content.innerHTML=adminPageHeading("Movies","Build your cinema catalogue with beautiful movie artwork")+
-      '<div class="admin-card"><h4>Add a movie</h4><div class="admin-grid-2"><div><div class="admin-field"><label>Movie title · English</label><input id="movieEn" placeholder="e.g. The Last Journey"></div><div class="admin-field"><label>Movie title · Amharic</label><input id="movieAm" placeholder="የፊልም ርዕስ"></div><div class="admin-field"><label>Movie description</label><textarea id="movieDescription" rows="3" placeholder="Short synopsis"></textarea></div><div class="admin-field"><label>Poster image · upload from phone</label><input id="moviePosterFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="admin-muted">JPG, PNG or WEBP · maximum 5 MB</small></div><div class="admin-field"><label>Or use poster image URL</label><input id="moviePoster" placeholder="https://..."></div><button class="primary" id="createMovieButton">＋ Add movie to catalogue</button></div><div><p class="admin-muted">Poster preview</p><img id="moviePosterPreview" class="admin-preview" alt="Poster preview" src=""></div></div></div>
+      '<div class="admin-card"><h4>Add a movie</h4><div class="admin-grid-2"><div><div class="admin-field"><label>Movie title · English</label><input id="movieEn" placeholder="e.g. The Last Journey"></div><div class="admin-field"><label>Movie title · Amharic</label><input id="movieAm" placeholder="የፊልም ርዕስ"></div><div class="admin-field"><label>Movie description</label><textarea id="movieDescription" rows="3" placeholder="Short synopsis"></textarea></div><div class="admin-field"><label>Poster image · upload from phone</label><input id="moviePosterFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="admin-muted">JPG, PNG or WEBP · maximum 5 MB</small></div><div class="admin-field"><label>Or use poster image URL</label><input id="moviePoster" placeholder="https://..."></div><button class="primary" id="createMovieButton">＋ Add movie to catalogue</button></div><div><p class="admin-muted">Poster preview</p><img id="moviePosterPreview" class="admin-preview" alt="Poster preview" src=""></div></div></div>';
       items.forEach(item=>{
         const card=document.createElement("article");card.className="admin-card";
         card.innerHTML='<div class="admin-poster-row"><img class="admin-poster" alt="Movie poster" src="'+adminEscape(item.poster_url||"")+'"><div><strong>'+adminEscape(item.title_en)+'</strong><p class="admin-muted">'+adminEscape(item.title_am||"")+'</p>'+adminStatusBadge(item.is_active?"active":"inactive")+'</div></div>';
@@ -937,7 +938,9 @@ async function loadAdminTab(tab){
       });
     }else if(tab==="reports"){
       const summary=await apiRequest("/admin/reports/summary");
-      content.innerHTML='<h3>Reports</h3><div class="panel"><pre style="white-space:pre-wrap">'+adminEscape(JSON.stringify(summary,null,2))+'</pre><button class="primary" id="downloadReportButton">Download Excel</button></div>';
+      content.innerHTML=adminPageHeading("Reports","Performance snapshot and exportable booking records")+
+        '<div class="admin-metrics"><div class="admin-metric"><span class="metric-label">Bookings</span><strong>'+summary.total_bookings+'</strong><small>Total reservations</small></div><div class="admin-metric"><span class="metric-label">Confirmed</span><strong>'+summary.confirmed+'</strong><small>Tickets issued</small></div><div class="admin-metric"><span class="metric-label">Pending</span><strong>'+summary.pending+'</strong><small>Awaiting payment review</small></div><div class="admin-metric"><span class="metric-label">Revenue</span><strong>'+Number(summary.total_revenue||0).toLocaleString()+'</strong><small>ETB · approved payments</small></div></div>'+
+        '<div class="admin-card"><h4>Export reports</h4><p class="admin-muted">Download the latest booking register as an Excel workbook for accounting and operations.</p><button class="primary" id="downloadReportButton" style="max-width:260px">↓ Download Excel report</button></div>';
       document.getElementById("downloadReportButton").onclick=downloadAdminReport;
       if(!adminAllowed("export_reports"))document.getElementById("downloadReportButton").remove();
     }
