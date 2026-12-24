@@ -15,6 +15,35 @@ from app.services.tickets import generate_ticket_qr
 router = APIRouter(prefix="/customer/tickets", tags=["Customer Tickets"])
 
 
+@router.get("/pending-bookings")
+def list_customer_pending_bookings(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Return this customer's unpaid/awaiting-review bookings for payment continuation."""
+    bookings = db.scalars(
+        select(Booking)
+        .where(
+            Booking.user_id == user.id,
+            Booking.status.in_(["held", "payment_submitted", "rejected"]),
+        )
+        .order_by(Booking.created_at.desc())
+    ).all()
+    results = []
+    for booking in bookings:
+        screening = db.get(Screening, booking.screening_id)
+        movie = db.get(Movie, screening.movie_id) if screening else None
+        results.append({
+            "booking_number": booking.booking_number,
+            "status": booking.status,
+            "movie_title": movie.title_en if movie else "Cinema booking",
+            "starts_at": screening.starts_at.isoformat() if screening else None,
+            "amount": str(booking.total_amount),
+            "hold_expires_at": booking.hold_expires_at.isoformat() if booking.hold_expires_at else None,
+        })
+    return results
+
+
 @router.get("")
 def list_customer_tickets(
     db: Session = Depends(get_db),
@@ -43,7 +72,7 @@ def list_customer_tickets(
 
         results.append({
             "booking_number": booking.booking_number,
-            "movie": movie.title_en if movie else "Unknown",
+            "movie": movie.title_en if movie else "Unknown",\n            "movie_title": movie.title_en if movie else "Unknown",
             "starts_at": screening.starts_at.isoformat() if screening else None,
             "seats": [seat.seat_label for seat in seats],
             "amount": str(booking.total_amount),
