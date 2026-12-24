@@ -5,12 +5,14 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import UploadFile, File
-from app.services.storage import upload_payment_screenshot
+from app.services.storage import upload_payment_screenshot, create_payment_screenshot_url
 
 from app.api.dependencies import get_current_user
 from app.database.session import get_db
 from app.models.payment import PaymentMethod, Payment
 from app.models.user import User
+from app.models.movie import Movie
+from app.models.screening import Screening
 from app.services.payments import (
     submit_payment,
     review_payment,
@@ -36,6 +38,13 @@ class PaymentMethodCreate(BaseModel):
     account_number: str
 
 
+class PaymentMethodUpdate(BaseModel):
+    name: str | None = None
+    account_name: str | None = None
+    account_number: str | None = None
+    active: bool | None = None
+
+
 class PaymentReview(BaseModel):
     approve: bool
     note: str = ""
@@ -47,6 +56,62 @@ def require_permission(db, user, permission):
 
     if not has_permission(db, user.telegram_id, permission):
         raise HTTPException(403, "Permission denied")
+
+
+
+
+@router.get("/{payment_id}/screenshot")
+def view_payment_screenshot(
+    payment_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "verify_payments")
+    payment = db.get(Payment, payment_id)
+    if not payment or not payment.screenshot_key:
+        raise HTTPException(404, "Payment screenshot not found")
+    try:
+        return {"url": create_payment_screenshot_url(payment.screenshot_key)}
+    except ValueError as error:
+        raise HTTPException(400, str(error))
+    except RuntimeError as error:
+        raise HTTPException(503, str(error))
+
+
+@router.get("/pending")
+def list_pending_payments(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "verify_payments")
+    rows = db.execute(
+        select(Payment, Booking, User, Screening, Movie, PaymentMethod)
+        .join(Booking, Booking.id == Payment.booking_id)
+        .join(User, User.id == Booking.user_id)
+        .join(Screening, Screening.id == Booking.screening_id)
+        .join(Movie, Movie.id == Screening.movie_id)
+        .join(PaymentMethod, PaymentMethod.id == Payment.method_id)
+        .where(Payment.status == "submitted")
+        .order_by(Payment.created_at.asc())
+    ).all()
+    return [
+        {
+            "payment_id": payment.id,
+            "booking_number": booking.booking_number,
+            "customer_name": customer.first_name,
+            "customer_telegram_id": customer.telegram_id,
+            "movie_title": movie.title_en,
+            "screening_starts_at": screening.starts_at.isoformat(),
+            "amount": str(payment.amount),
+            "payment_method": method.name,
+            "account_name": method.account_name,
+            "account_number": method.account_number,
+            "transaction_reference": payment.transaction_reference,
+            "screenshot_key": payment.screenshot_key,
+            "submitted_at": payment.created_at.isoformat(),
+        }
+        for payment, booking, customer, screening, movie, method in rows
+    ]
 
 
 @router.get("/methods")
@@ -91,6 +156,50 @@ def submit_customer_payment(
 
     except ValueError as error:
         raise HTTPException(400, str(error))
+
+
+
+@router.get("/methods/manage")
+def list_all_payment_methods(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "manage_payment_methods")
+    methods = db.scalars(select(PaymentMethod).order_by(PaymentMethod.id)).all()
+    return [
+        {"id": method.id, "name": method.name, "account_name": method.account_name,
+         "account_number": method.account_number, "is_active": method.is_active}
+        for method in methods
+    ]
+
+
+@router.patch("/methods/{method_id}")
+def update_payment_method(
+    method_id: int,
+    data: PaymentMethodUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "manage_payment_methods")
+    method = db.get(PaymentMethod, method_id)
+    if not method:
+        raise HTTPException(404, "Payment method not found")
+    if data.name is not None:
+        if not data.name.strip():
+            raise HTTPException(400, "Method name cannot be empty")
+        method.name = data.name.strip()
+    if data.account_name is not None:
+        if not data.account_name.strip():
+            raise HTTPException(400, "Account name cannot be empty")
+        method.account_name = data.account_name.strip()
+    if data.account_number is not None:
+        if not data.account_number.strip():
+            raise HTTPException(400, "Account number cannot be empty")
+        method.account_number = data.account_number.strip()
+    if data.active is not None:
+        method.is_active = data.active
+    db.commit()
+    return {"message": "Payment method updated", "id": method.id, "is_active": method.is_active}
 
 
 @router.post("/methods", status_code=201)

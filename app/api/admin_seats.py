@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.database.session import get_db
-from app.services.permissions import is_superadmin
+from app.services.permissions import has_permission, is_superadmin
 from app.services.seats import (
     create_row,
     rename_row,
@@ -19,9 +19,9 @@ from app.services.seats import (
 router = APIRouter(prefix="/admin/seats", tags=["Seat Management"])
 
 
-def require_superadmin(user):
-    if not is_superadmin(user.telegram_id):
-        raise HTTPException(status_code=403, detail="Superadmin access required.")
+def require_seat_permission(db, user):
+    if not is_superadmin(user.telegram_id) and not has_permission(db, user.telegram_id, "manage_seats"):
+        raise HTTPException(status_code=403, detail="Seat management permission required.")
 
 
 class RowCreate(BaseModel):
@@ -52,7 +52,7 @@ def get_layout(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     return list_seating_layout(db)
 
 
@@ -62,7 +62,7 @@ def add_row(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         row = create_row(db, data.name, data.sort_order)
         return {"success": True, "row_id": row.id, "name": row.name}
@@ -77,7 +77,7 @@ def edit_row(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         row = rename_row(db, row_id, data.name)
         return {"success": True, "row_id": row.id, "name": row.name}
@@ -91,7 +91,7 @@ def remove_row(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         delete_empty_row(db, row_id)
         return {"success": True}
@@ -105,7 +105,7 @@ def add_chair(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         seat = add_seat(db, data.row_id, data.number, data.category)
         return {"success": True, "seat_id": seat.id}
@@ -120,7 +120,7 @@ def change_category(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         seat = update_seat_category(db, seat_id, data.category)
         return {"success": True, "category": seat.category}
@@ -135,7 +135,7 @@ def change_seat_status(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     try:
         seat = set_seat_active(db, seat_id, data.active)
         return {"success": True, "active": seat.is_active}

@@ -1,0 +1,52 @@
+name: Validate Velvet Cinema
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/telegram-admin-dashboard]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Python syntax
+        run: python -m compileall -q app
+
+      - name: Install application dependencies
+        run: pip install -r requirements.txt
+
+      - name: Import FastAPI application and register routes
+        run: python -c "from app.main import app; print(f'Loaded {len(app.routes)} routes')"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check embedded Mini App JavaScript syntax
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("app/static/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", html, flags=re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("No script tags found in Mini App")
+          for index, script in enumerate(scripts, start=1):
+              Path(f"/tmp/miniapp-{index}.js").write_text(script, encoding="utf-8")
+          print(f"Extracted {len(scripts)} JavaScript block(s)")
+          PY
+          for file in /tmp/miniapp-*.js; do
+            node --check "$file"
+          done

@@ -124,3 +124,17 @@ def verify_payment_screenshot(
         raise RuntimeError(
             "Could not verify payment screenshot"
         ) from error
+
+
+def create_payment_screenshot_url(object_key: str, expires_seconds: int = 300):
+    if not object_key or not object_key.startswith("payment-screenshots/"):
+        raise ValueError("Invalid screenshot key")
+    try:
+        client = get_s3_client()
+        return client.generate_presigned_url(
+            "get_object",
+            Params={"Bucket": S3_BUCKET, "Key": object_key},
+            ExpiresIn=expires_seconds,
+        )
+    except (BotoCoreError, ClientError) as error:
+        raise RuntimeError("Could not create screenshot viewing link") from error
