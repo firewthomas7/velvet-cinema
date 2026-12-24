@@ -693,7 +693,7 @@ async function loadAdminTab(tab){
     }else if(tab==="staff"){
       const [staff,permissions]=await Promise.all([apiRequest("/admin/staff"),apiRequest("/admin/staff/permissions")]);
       content.innerHTML='<h3>Staff Accounts</h3><div class="panel"><input id="staffTelegramId" type="number" placeholder="Staff Telegram user ID"><input id="staffName" placeholder="Staff full name"><button class="primary" id="addStaffButton">Add Staff</button></div>';
-      staff.forEach(person=>{
+      for (const person of staff) {
         const card=document.createElement("div");card.className="panel";
         card.innerHTML='<h3>'+adminEscape(person.name)+'</h3><p>Telegram ID: '+adminEscape(person.telegram_id)+' · '+(person.is_active?"Active":"Disabled")+'</p><div class="staff-permissions"></div><button class="language staff-toggle">'+(person.is_active?"Deactivate":"Activate")+'</button>';
         const area=card.querySelector(".staff-permissions");
@@ -705,7 +705,8 @@ async function loadAdminTab(tab){
         });
         card.querySelector(".staff-toggle").onclick=async()=>{await apiRequest("/admin/staff/"+person.id+"/status",{method:"PATCH",body:JSON.stringify({is_active:!person.is_active})});await loadAdminTab("staff");};
         content.appendChild(card);
-      });
+      }
+
       document.getElementById("addStaffButton").onclick=createAdminStaff;
     }else if(tab==="methods"){
       const methods=await apiRequest("/payments/methods");
