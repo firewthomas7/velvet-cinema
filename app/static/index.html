@@ -126,7 +126,8 @@ a{color:#e8b86d}
 
 <nav class="bottom-nav">
 <button id="homeButton">Home</button>
-<button id="ticketsButton">My Tickets</button>\n<button id="adminButton" class="hidden">Manage</button>
+<button id="ticketsButton">My Tickets</button>
+<button id="adminButton" class="hidden">Manage</button>
 </nav>
 
 <script>
@@ -862,7 +863,11 @@ async function downloadAdminReport(){
     const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="velvet-cinema-bookings.xlsx";a.click();URL.revokeObjectURL(url);
   }catch(error){showMessage(error.message);}
 }
-\ndocument.getElementById("adminButton").onclick=openAdminDashboard;\ndocument.getElementById("adminRefreshButton").onclick=()=>loadAdminTab(activeAdminTab);\n\ndocument.getElementById("languageButton").onclick=()=>{
+
+document.getElementById("adminButton").onclick=openAdminDashboard;
+document.getElementById("adminRefreshButton").onclick=()=>loadAdminTab(activeAdminTab);
+
+document.getElementById("languageButton").onclick=()=>{
 language=language==="en"?"am":"en";
 setLanguage();
 loadMovies();
