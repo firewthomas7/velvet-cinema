@@ -156,3 +156,49 @@ def list_screenings(db: Session, active_only: bool = False):
         query = query.where(Screening.is_active.is_(True))
 
     return db.scalars(query).all()
+
+
+def update_screening(
+    db: Session,
+    screening_id: int,
+    movie_id: int,
+    starts_at: datetime,
+    normal_price: Decimal,
+    vip_price: Decimal,
+):
+    screening = db.get(Screening, screening_id)
+    if not screening:
+        raise ValueError("Screening not found.")
+
+    from app.models.booking import Booking
+
+    existing_booking = db.scalar(
+        select(Booking.id).where(Booking.screening_id == screening_id).limit(1)
+    )
+    if existing_booking:
+        raise ValueError("This screening already has bookings and cannot be edited.")
+
+    movie = db.get(Movie, movie_id)
+    if not movie or not movie.is_active:
+        raise ValueError("Active movie not found.")
+
+    if starts_at.tzinfo is None:
+        raise ValueError("Screening time must include a timezone.")
+
+    starts_at = starts_at.astimezone(timezone.utc)
+    if starts_at <= datetime.now(timezone.utc):
+        raise ValueError("Screening must be scheduled in the future.")
+
+    normal_price = Decimal(str(normal_price))
+    vip_price = Decimal(str(vip_price))
+    if normal_price <= 0 or vip_price <= 0:
+        raise ValueError("Ticket prices must be greater than zero.")
+
+    screening.movie_id = movie_id
+    screening.starts_at = starts_at
+    screening.normal_price = normal_price
+    screening.vip_price = vip_price
+
+    db.commit()
+    db.refresh(screening)
+    return screening
