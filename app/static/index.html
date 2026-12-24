@@ -515,72 +515,76 @@ button.textContent=t("submit");
 
 async function loadTickets(){
 const container=document.getElementById("ticketList");
-container.innerHTML="<p>Loading tickets...</p>";
+container.innerHTML="<p>Loading bookings...</p>";
 
 try{
-const tickets=await apiRequest("/customer/tickets");
+const [tickets,pending]=await Promise.all([
+apiRequest("/customer/tickets"),
+apiRequest("/customer/tickets/pending-bookings")
+]);
 container.innerHTML="";
 
-if(!tickets.length){
-container.textContent=t("ticketsEmpty");
-return;
+pending.forEach(booking=>{
+const card=document.createElement("div");
+card.className="ticket";
+const title=document.createElement("h3");
+title.textContent=booking.movie_title;
+const number=document.createElement("p");
+number.textContent="Booking: "+booking.booking_number;
+const date=document.createElement("p");
+date.textContent=booking.starts_at?formatDate(booking.starts_at):"";
+const amount=document.createElement("p");
+amount.textContent="Amount: "+booking.amount+" ETB";
+const status=document.createElement("p");
+status.textContent=booking.status==="payment_submitted"?"Payment submitted · Awaiting staff review":booking.status==="rejected"?"Payment rejected · Please submit a new payment":"Unpaid reservation";
+card.append(title,number,date,amount,status);
+if(booking.status==="held"||booking.status==="rejected"){
+const pay=document.createElement("button");
+pay.className="primary";
+pay.textContent=booking.status==="rejected"?"Pay Again":"Continue Payment";
+pay.onclick=async()=>{
+currentBooking={booking_number:booking.booking_number,total_amount:booking.amount,hold_expires_at:booking.hold_expires_at};
+selectedPaymentMethod=null;
+document.getElementById("paymentBookingNumber").textContent=booking.booking_number;
+document.getElementById("paymentAmount").textContent="Total: "+booking.amount+" ETB";
+document.getElementById("paymentExpiry").textContent=booking.hold_expires_at?t("hold")+": "+formatDate(booking.hold_expires_at):"";
+document.getElementById("transactionReference").value="";
+document.getElementById("paymentScreenshot").value="";
+showPage("paymentPage");
+await loadPaymentMethods();
+};
+card.appendChild(pay);
 }
+container.appendChild(card);
+});
 
 tickets.forEach(ticket=>{
 const card=document.createElement("div");
 card.className="ticket";
-
-const title=document.createElement("h3");
-title.textContent=ticket.movie_title;
-
-const number=document.createElement("p");
-number.textContent="Booking: "+ticket.booking_number;
-
-const date=document.createElement("p");
-date.textContent=formatDate(ticket.starts_at);
-
-const seats=document.createElement("p");
-seats.textContent="Seats: "+ticket.seats;
-
-const status=document.createElement("p");
-status.textContent=ticket.checked_in?t("checked"):"Confirmed";
-
+const title=document.createElement("h3");title.textContent=ticket.movie_title||ticket.movie;
+const number=document.createElement("p");number.textContent="Booking: "+ticket.booking_number;
+const date=document.createElement("p");date.textContent=formatDate(ticket.starts_at);
+const seats=document.createElement("p");seats.textContent="Seats: "+ticket.seats;
+const status=document.createElement("p");status.textContent=ticket.checked_in?t("checked"):"Confirmed";
 card.append(title,number,date,seats,status);
-
 if(!ticket.checked_in){
 const qrButton=document.createElement("button");
-qrButton.className="primary";
-qrButton.textContent=t("qr");
-
+qrButton.className="primary";qrButton.textContent=t("qr");
 qrButton.onclick=async()=>{
 try{
-const response=await fetch(`/customer/tickets/${encodeURIComponent(ticket.booking_number)}/qr`,{
-headers:{"X-Telegram-Init-Data":tg?.initData||""}
-});
-
+const response=await fetch(`/customer/tickets/${encodeURIComponent(ticket.booking_number)}/qr`,{headers:{"X-Telegram-Init-Data":tg?.initData||""}});
 if(!response.ok)throw new Error("Could not load ticket QR.");
-
-const blob=await response.blob();
-const image=document.createElement("img");
-image.src=URL.createObjectURL(blob);
-image.alt="Ticket QR";
-image.style.width="220px";
-image.style.display="block";
-image.style.margin="15px auto";
-
-card.appendChild(image);
-qrButton.disabled=true;
+const blob=await response.blob();const image=document.createElement("img");
+image.src=URL.createObjectURL(blob);image.alt="Ticket QR";image.style.width="220px";image.style.display="block";image.style.margin="15px auto";
+card.appendChild(image);qrButton.disabled=true;
 }catch(error){showMessage(error.message);}
 };
-
 card.appendChild(qrButton);
 }
-
 container.appendChild(card);
 });
-}catch(error){
-container.textContent=error.message;
-}
+if(!pending.length&&!tickets.length)container.textContent=t("ticketsEmpty");
+}catch(error){container.textContent=error.message;}
 }
 
 
