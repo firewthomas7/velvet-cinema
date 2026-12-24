@@ -52,6 +52,8 @@ def admin_bookings(db: Session = Depends(get_db), user=Depends(get_current_user)
             "booking_number": booking.booking_number,
             "customer_name": customer.first_name,
             "customer_telegram_id": customer.telegram_id,
+            "customer_phone": customer.phone,
+            "customer_username": customer.username,
             "movie_title": movie.title_en,
             "starts_at": screening.starts_at.isoformat(),
             "status": booking.status,
