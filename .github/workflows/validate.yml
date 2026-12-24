@@ -34,7 +34,7 @@ jobs:
           from pathlib import Path
 
           html = Path("app/static/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script[^>]*>([\\s\\S]*?)</script>", html, flags=re.IGNORECASE)
+          scripts = re.findall(r"<script[^>]*>([\s\S]*?)</script>", html, flags=re.IGNORECASE)
           if not scripts:
               raise SystemExit("No script tags found in Mini App")
           for index, script in enumerate(scripts, start=1):
