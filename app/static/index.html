@@ -648,6 +648,7 @@ function renderAdminTabs(){
   });
 }
 async function loadAdminTab(tab){
+  if(tab!=="scan")stopQrCamera();
   const content=document.getElementById("adminContent");
   content.innerHTML="<p>Loading...</p>";
   try{
@@ -669,8 +670,10 @@ async function loadAdminTab(tab){
       const summary=await apiRequest("/admin/reports/summary");
       content.innerHTML='<div class="panel"><h3>Booking Summary</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+adminEscape(JSON.stringify(summary,null,2))+'</pre></div>';
     }else if(tab==="scan"){
-      content.innerHTML='<h3>Ticket Check-in</h3><div class="panel"><p>Scan the customer QR code with your scanner, or paste its QR token below.</p><input id="ticketQrToken" placeholder="Paste QR ticket token"><button class="primary" id="scanTicketButton">Verify & Check In</button><div id="scanResult"></div></div>';
-      document.getElementById("scanTicketButton").onclick=async()=>{const result=document.getElementById("scanResult");try{const data=await apiRequest("/admin/tickets/scan",{method:"POST",body:JSON.stringify({qr_token:document.getElementById("ticketQrToken").value.trim()})});result.textContent="Accepted · "+data.booking_number;}catch(error){result.textContent=error.message;}};
+      content.innerHTML='<h3>Ticket Check-in</h3><div class="panel"><p>Use your phone camera to scan a ticket QR code, or paste its token below.</p><button class="primary" id="startQrCamera">Start Camera Scanner</button><button class="language" id="stopQrCamera">Stop Camera</button><video id="qrCameraPreview" playsinline muted style="display:none;width:100%;max-width:420px;border-radius:12px;margin-top:12px"></video><p id="qrCameraStatus" class="muted"></p><input id="ticketQrToken" placeholder="Paste QR ticket token"><button class="primary" id="scanTicketButton">Verify & Check In</button><div id="scanResult"></div></div>';
+      document.getElementById("scanTicketButton").onclick=submitScannedTicket;
+      document.getElementById("startQrCamera").onclick=startQrCamera;
+      document.getElementById("stopQrCamera").onclick=stopQrCamera;
     }else if(tab==="payments"){
       const items=await apiRequest("/payments/pending");
       content.innerHTML='<h3>Pending Payments ('+items.length+')</h3>';
@@ -772,6 +775,66 @@ async function loadAdminTab(tab){
     }
   }catch(error){content.innerHTML='<p class="panel">'+adminEscape(error.message)+'</p>';}
 }
+
+let qrCameraStream=null;
+let qrCameraActive=false;
+async function submitScannedTicket(token){
+  const input=document.getElementById("ticketQrToken");
+  const result=document.getElementById("scanResult");
+  const qrToken=(token||input?.value||"").trim();
+  if(!qrToken){result.textContent="Enter or scan a ticket QR token first.";return;}
+  try{
+    const data=await apiRequest("/admin/tickets/scan",{method:"POST",body:JSON.stringify({qr_token:qrToken})});
+    result.textContent="✅ Ticket accepted · "+data.booking_number;
+    if(input)input.value="";
+    stopQrCamera();
+  }catch(error){result.textContent="❌ "+error.message;}
+}
+async function startQrCamera(){
+  const status=document.getElementById("qrCameraStatus");
+  const video=document.getElementById("qrCameraPreview");
+  if(!("BarcodeDetector" in window)){
+    status.textContent="Camera QR scanning is not supported in this Telegram browser. Paste the QR token below.";
+    return;
+  }
+  if(!navigator.mediaDevices?.getUserMedia){
+    status.textContent="Camera access is unavailable. Paste the QR token below.";
+    return;
+  }
+  try{
+    stopQrCamera();
+    const detector=new BarcodeDetector({formats:["qr_code"]});
+    qrCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    video.srcObject=qrCameraStream;
+    video.style.display="block";
+    await video.play();
+    qrCameraActive=true;
+    status.textContent="Camera is active. Hold the ticket QR code in front of the camera.";
+    const scanFrame=async()=>{
+      if(!qrCameraActive)return;
+      try{
+        const codes=await detector.detect(video);
+        if(codes.length && codes[0].rawValue){
+          qrCameraActive=false;
+          await submitScannedTicket(codes[0].rawValue);
+          return;
+        }
+      }catch(error){}
+      if(qrCameraActive)requestAnimationFrame(scanFrame);
+    };
+    requestAnimationFrame(scanFrame);
+  }catch(error){
+    stopQrCamera();
+    status.textContent="Could not open camera. Check camera permission or paste the QR token.";
+  }
+}
+function stopQrCamera(){
+  qrCameraActive=false;
+  if(qrCameraStream){qrCameraStream.getTracks().forEach(track=>track.stop());qrCameraStream=null;}
+  const video=document.getElementById("qrCameraPreview");
+  if(video){video.pause();video.srcObject=null;video.style.display="none";}
+}
+
 async function reviewAdminPayment(id,approve,note){
   try{await apiRequest("/payments/"+id+"/review",{method:"PATCH",body:JSON.stringify({approve,note})});showMessage("Payment review saved.");await loadAdminTab("payments");}
   catch(error){showMessage(error.message);}
