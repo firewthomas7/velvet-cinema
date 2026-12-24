@@ -225,6 +225,7 @@ document.getElementById("message").textContent=message;
 }
 
 function showPage(page){
+if(page!=="adminPage")stopQrCamera();
 ["homePage","seatPage","paymentPage","ticketsPage","adminPage"].forEach(id=>{
 document.getElementById(id).classList.toggle("hidden",id!==page);
 });
