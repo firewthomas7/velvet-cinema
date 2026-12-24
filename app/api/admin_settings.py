@@ -37,7 +37,7 @@ def update_hold_duration(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_settings_permission(db, user)
 
     try:
         set_setting(db, "hold_minutes", str(data.minutes))
