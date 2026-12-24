@@ -655,7 +655,16 @@ async function loadAdminTab(tab){
       const items=await apiRequest("/admin/bookings");
       content.innerHTML="<h3>Recent Bookings (latest 300)</h3>";
       if(!items.length)content.innerHTML+="<p class=\"muted\">No bookings found.</p>";
-      items.forEach(item=>{const card=document.createElement("div");card.className="panel";card.innerHTML="<h3>"+adminEscape(item.customer_name)+" · "+adminEscape(item.total_amount)+" ETB</h3><p>Booking: "+adminEscape(item.booking_number)+"</p><p>Movie: "+adminEscape(item.movie_title)+"</p><p>Screening: "+adminEscape(new Date(item.starts_at).toLocaleString())+"</p><p>Status: "+adminEscape(item.status)+"</p><p>Created: "+adminEscape(new Date(item.created_at).toLocaleString())+"</p>";content.appendChild(card);});
+      items.forEach(item=>{
+        const card=document.createElement("div");card.className="panel";
+        card.innerHTML="<h3>"+adminEscape(item.customer_name)+" · "+adminEscape(item.total_amount)+" ETB</h3><p>Booking: "+adminEscape(item.booking_number)+"</p><p>Movie: "+adminEscape(item.movie_title)+"</p><p>Screening: "+adminEscape(new Date(item.starts_at).toLocaleString())+"</p><p>Status: "+adminEscape(item.status)+"</p><p>Created: "+adminEscape(new Date(item.created_at).toLocaleString())+"</p>";
+        if(item.status==="held" && adminAllowed("manage_bookings")){
+          const cancel=document.createElement("button");cancel.className="language";cancel.textContent="Cancel unpaid hold";
+          cancel.onclick=async()=>{if(!confirm("Cancel this unpaid booking and release its seats?"))return;try{await apiRequest("/admin/bookings/"+encodeURIComponent(item.booking_number)+"/cancel",{method:"POST"});await loadAdminTab("bookings");}catch(error){showMessage(error.message);}};
+          card.appendChild(cancel);
+        }
+        content.appendChild(card);
+      });
     }else if(tab==="overview"){
       const summary=await apiRequest("/admin/reports/summary");
       content.innerHTML='<div class="panel"><h3>Booking Summary</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+adminEscape(JSON.stringify(summary,null,2))+'</pre></div>';
@@ -677,7 +686,18 @@ async function loadAdminTab(tab){
     }else if(tab==="movies"){
       const items=await apiRequest("/admin/movies");
       content.innerHTML='<h3>Movies</h3><div class="panel"><input id="movieEn" placeholder="Movie title (English)"><input id="movieAm" placeholder="Movie title (Amharic)"><input id="moviePoster" placeholder="Poster image URL"><textarea id="movieDescription" placeholder="Description"></textarea><button class="primary" id="createMovieButton">Add Movie</button></div>';
-      items.forEach(item=>{const card=document.createElement("div");card.className="panel";const label=document.createElement("p");label.textContent=item.title_en+" / "+item.title_am+" · "+(item.is_active?"Active":"Inactive");card.appendChild(label);const toggle=document.createElement("button");toggle.className="language";toggle.textContent=item.is_active?"Deactivate":"Activate";toggle.onclick=async()=>{try{await apiRequest("/admin/movies/"+item.id+"/status",{method:"PATCH",body:JSON.stringify({active:!item.is_active})});await loadAdminTab("movies");}catch(error){showMessage(error.message);}};card.appendChild(toggle);content.appendChild(card);});
+      items.forEach(item=>{
+        const card=document.createElement("div");card.className="panel";
+        const en=document.createElement("input");en.value=item.title_en;en.placeholder="English title";
+        const am=document.createElement("input");am.value=item.title_am;am.placeholder="Amharic title";
+        const poster=document.createElement("input");poster.value=item.poster_url||"";poster.placeholder="Poster image URL";
+        const description=document.createElement("textarea");description.value=item.description||"";description.placeholder="Description";
+        const save=document.createElement("button");save.className="primary";save.textContent="Save movie changes";
+        save.onclick=async()=>{try{await apiRequest("/admin/movies/"+item.id,{method:"PUT",body:JSON.stringify({title_en:en.value,title_am:am.value,poster_url:poster.value||null,description:description.value||null})});await loadAdminTab("movies");}catch(error){showMessage(error.message);}};
+        const toggle=document.createElement("button");toggle.className="language";toggle.textContent=item.is_active?"Deactivate":"Activate";
+        toggle.onclick=async()=>{try{await apiRequest("/admin/movies/"+item.id+"/status",{method:"PATCH",body:JSON.stringify({active:!item.is_active})});await loadAdminTab("movies");}catch(error){showMessage(error.message);}};
+        card.append(en,am,poster,description,save,toggle);content.appendChild(card);
+      });
       document.getElementById("createMovieButton").onclick=createAdminMovie;
     }else if(tab==="screenings"){
       const [movies,items]=await Promise.all([apiRequest("/admin/movies"),apiRequest("/admin/screenings")]);
@@ -728,7 +748,17 @@ async function loadAdminTab(tab){
     }else if(tab==="methods"){
       const methods=await apiRequest("/payments/methods/manage");
       content.innerHTML='<h3>Payment Methods</h3><div class="panel"><input id="methodName" placeholder="Method name (Telebirr, CBE)"><input id="methodAccountName" placeholder="Account holder name"><input id="methodAccountNumber" placeholder="Account number"><button class="primary" id="addMethodButton">Add Payment Method</button></div>';
-      methods.forEach(m=>{const card=document.createElement("div");card.className="panel";const label=document.createElement("p");label.textContent=m.name+" · "+m.account_name+" · "+m.account_number+" · "+(m.is_active?"Active":"Inactive");card.appendChild(label);const toggle=document.createElement("button");toggle.className="language";toggle.textContent=m.is_active?"Deactivate":"Activate";toggle.onclick=async()=>{try{await apiRequest("/payments/methods/"+m.id,{method:"PATCH",body:JSON.stringify({active:!m.is_active})});await loadAdminTab("methods");}catch(error){showMessage(error.message);}};card.appendChild(toggle);content.appendChild(card);});
+      methods.forEach(m=>{
+        const card=document.createElement("div");card.className="panel";
+        const name=document.createElement("input");name.value=m.name;name.placeholder="Method name";
+        const holder=document.createElement("input");holder.value=m.account_name;holder.placeholder="Account holder";
+        const number=document.createElement("input");number.value=m.account_number;number.placeholder="Account number";
+        const save=document.createElement("button");save.className="primary";save.textContent="Save changes";
+        save.onclick=async()=>{try{await apiRequest("/payments/methods/"+m.id,{method:"PATCH",body:JSON.stringify({name:name.value,account_name:holder.value,account_number:number.value})});await loadAdminTab("methods");}catch(error){showMessage(error.message);}};
+        const toggle=document.createElement("button");toggle.className="language";toggle.textContent=m.is_active?"Deactivate":"Activate";
+        toggle.onclick=async()=>{try{await apiRequest("/payments/methods/"+m.id,{method:"PATCH",body:JSON.stringify({active:!m.is_active})});await loadAdminTab("methods");}catch(error){showMessage(error.message);}};
+        card.append(name,holder,number,save,toggle);content.appendChild(card);
+      });
       document.getElementById("addMethodButton").onclick=createAdminMethod;
     }else if(tab==="settings"){
       const result=await apiRequest("/admin/settings/hold-duration");
