@@ -11,6 +11,8 @@ from app.api.dependencies import get_current_user
 from app.database.session import get_db
 from app.models.payment import PaymentMethod, Payment
 from app.models.user import User
+from app.models.movie import Movie
+from app.models.screening import Screening
 from app.services.payments import (
     submit_payment,
     review_payment,
@@ -47,6 +49,43 @@ def require_permission(db, user, permission):
 
     if not has_permission(db, user.telegram_id, permission):
         raise HTTPException(403, "Permission denied")
+
+
+
+@router.get("/pending")
+def list_pending_payments(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "verify_payments")
+    rows = db.execute(
+        select(Payment, Booking, User, Screening, Movie, PaymentMethod)
+        .join(Booking, Booking.id == Payment.booking_id)
+        .join(User, User.id == Booking.user_id)
+        .join(Screening, Screening.id == Booking.screening_id)
+        .join(Movie, Movie.id == Screening.movie_id)
+        .join(PaymentMethod, PaymentMethod.id == Payment.method_id)
+        .where(Payment.status == "submitted")
+        .order_by(Payment.created_at.asc())
+    ).all()
+    return [
+        {
+            "payment_id": payment.id,
+            "booking_number": booking.booking_number,
+            "customer_name": customer.first_name,
+            "customer_telegram_id": customer.telegram_id,
+            "movie_title": movie.title_en,
+            "screening_starts_at": screening.starts_at.isoformat(),
+            "amount": str(payment.amount),
+            "payment_method": method.name,
+            "account_name": method.account_name,
+            "account_number": method.account_number,
+            "transaction_reference": payment.transaction_reference,
+            "screenshot_key": payment.screenshot_key,
+            "submitted_at": payment.created_at.isoformat(),
+        }
+        for payment, booking, customer, screening, movie, method in rows
+    ]
 
 
 @router.get("/methods")
