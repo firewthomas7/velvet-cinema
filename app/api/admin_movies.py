@@ -60,7 +60,11 @@ def movies_list(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_permission(db, user, "manage_movies")
+    if not is_superadmin(user.telegram_id) and not (
+        has_permission(db, user.telegram_id, "manage_movies")
+        or has_permission(db, user.telegram_id, "manage_screenings")
+    ):
+        raise HTTPException(status_code=403, detail="Movie list access denied")
     return [
         {
             "id": movie.id,
