@@ -586,6 +586,7 @@ let adminProfile=null;
 let activeAdminTab="overview";
 const adminTabDefinitions=[
   ["overview","Overview","view_reports"],
+  ["bookings","Bookings","view_bookings"],
   ["payments","Payments","verify_payments"],
   ["movies","Movies","manage_movies"],
   ["screenings","Screenings","manage_screenings"],
@@ -636,7 +637,12 @@ async function loadAdminTab(tab){
   const content=document.getElementById("adminContent");
   content.innerHTML="<p>Loading...</p>";
   try{
-    if(tab==="overview"){
+    if(tab==="bookings"){
+      const items=await apiRequest("/admin/bookings");
+      content.innerHTML="<h3>Recent Bookings (latest 300)</h3>";
+      if(!items.length)content.innerHTML+="<p class=\"muted\">No bookings found.</p>";
+      items.forEach(item=>{const card=document.createElement("div");card.className="panel";card.innerHTML="<h3>"+adminEscape(item.customer_name)+" · "+adminEscape(item.total_amount)+" ETB</h3><p>Booking: "+adminEscape(item.booking_number)+"</p><p>Movie: "+adminEscape(item.movie_title)+"</p><p>Screening: "+adminEscape(new Date(item.starts_at).toLocaleString())+"</p><p>Status: "+adminEscape(item.status)+"</p><p>Created: "+adminEscape(new Date(item.created_at).toLocaleString())+"</p>";content.appendChild(card);});
+    }else if(tab==="overview"){
       const summary=await apiRequest("/admin/reports/summary");
       content.innerHTML='<div class="panel"><h3>Booking Summary</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+adminEscape(JSON.stringify(summary,null,2))+'</pre></div>';
     }else if(tab==="payments"){
