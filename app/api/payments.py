@@ -38,6 +38,13 @@ class PaymentMethodCreate(BaseModel):
     account_number: str
 
 
+class PaymentMethodUpdate(BaseModel):
+    name: str | None = None
+    account_name: str | None = None
+    account_number: str | None = None
+    active: bool | None = None
+
+
 class PaymentReview(BaseModel):
     approve: bool
     note: str = ""
@@ -149,6 +156,50 @@ def submit_customer_payment(
 
     except ValueError as error:
         raise HTTPException(400, str(error))
+
+
+
+@router.get("/methods/manage")
+def list_all_payment_methods(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "manage_payment_methods")
+    methods = db.scalars(select(PaymentMethod).order_by(PaymentMethod.id)).all()
+    return [
+        {"id": method.id, "name": method.name, "account_name": method.account_name,
+         "account_number": method.account_number, "is_active": method.is_active}
+        for method in methods
+    ]
+
+
+@router.patch("/methods/{method_id}")
+def update_payment_method(
+    method_id: int,
+    data: PaymentMethodUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "manage_payment_methods")
+    method = db.get(PaymentMethod, method_id)
+    if not method:
+        raise HTTPException(404, "Payment method not found")
+    if data.name is not None:
+        if not data.name.strip():
+            raise HTTPException(400, "Method name cannot be empty")
+        method.name = data.name.strip()
+    if data.account_name is not None:
+        if not data.account_name.strip():
+            raise HTTPException(400, "Account name cannot be empty")
+        method.account_name = data.account_name.strip()
+    if data.account_number is not None:
+        if not data.account_number.strip():
+            raise HTTPException(400, "Account number cannot be empty")
+        method.account_number = data.account_number.strip()
+    if data.active is not None:
+        method.is_active = data.active
+    db.commit()
+    return {"message": "Payment method updated", "id": method.id, "is_active": method.is_active}
 
 
 @router.post("/methods", status_code=201)
