@@ -2,13 +2,13 @@
 from datetime import datetime
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File\nfrom fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.database.session import get_db
-from app.services.permissions import has_permission, is_superadmin
+from app.services.permissions import has_permission, is_superadmin\nfrom app.services.storage import upload_movie_poster, get_movie_poster
 from app.services.movies import (
     add_movie,
     update_movie,
@@ -221,3 +221,35 @@ def screenings_status(
         return {"success": True, "active": screening.is_active}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
+
+
+
+@router.post("/movies/poster-upload")
+def upload_poster(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    require_permission(db, user, "manage_movies")
+    try:
+        key = upload_movie_poster(file.file.read(), file.content_type or "")
+        return {"poster_url": f"/admin/movies/posters/{key}"}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@router.get("/movies/posters/{object_key:path}")
+def serve_movie_poster(object_key: str):
+    try:
+        image_bytes, content_type = get_movie_poster(object_key)
+        return Response(
+            content=image_bytes,
+            media_type=content_type,
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=404, detail="Poster not found")
