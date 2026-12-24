@@ -15,6 +15,7 @@ from app.services.movies import (
     set_movie_active,
     list_movies,
     add_screening,
+    update_screening,
     set_screening_active,
     list_screenings,
 )
@@ -169,6 +170,31 @@ def screenings_create(
     try:
         screening = add_screening(
             db,
+            data.movie_id,
+            data.starts_at,
+            data.normal_price,
+            data.vip_price,
+        )
+        return {"success": True, "screening_id": screening.id}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+
+
+@router.put("/screenings/{screening_id}")
+def screenings_update(
+    screening_id: int,
+    data: ScreeningCreate,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    require_permission(db, user, "manage_screenings")
+
+    try:
+        screening = update_screening(
+            db,
+            screening_id,
             data.movie_id,
             data.starts_at,
             data.normal_price,
