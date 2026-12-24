@@ -695,7 +695,7 @@ async function loadAdminTab(tab){
       });
     }else if(tab==="movies"){
       const items=await apiRequest("/admin/movies");
-      content.innerHTML='<h3>Movies</h3><div class="panel"><input id="movieEn" placeholder="Movie title (English)"><input id="movieAm" placeholder="Movie title (Amharic)"><input id="moviePoster" placeholder="Poster image URL"><textarea id="movieDescription" placeholder="Description"></textarea><button class="primary" id="createMovieButton">Add Movie</button></div>';
+      content.innerHTML='<h3>Movies</h3><div class="panel"><input id="movieEn" placeholder="Movie title (English)"><input id="movieAm" placeholder="Movie title (Amharic)"><input id="moviePoster" placeholder="Poster image URL (optional)"><label for="moviePosterFile">Or upload poster from phone/gallery (JPG, PNG, WEBP · max 5 MB)</label><input id="moviePosterFile" type="file" accept="image/jpeg,image/png,image/webp"><textarea id="movieDescription" placeholder="Description"></textarea><button class="primary" id="createMovieButton">Add Movie</button></div>';
       items.forEach(item=>{
         const card=document.createElement("div");card.className="panel";
         const en=document.createElement("input");en.value=item.title_en;en.placeholder="English title";
@@ -873,8 +873,29 @@ async function reviewAdminPayment(id,approve,note){
   catch(error){showMessage(error.message);}
 }
 async function createAdminMovie(){
-  try{await apiRequest("/admin/movies",{method:"POST",body:JSON.stringify({title_en:document.getElementById("movieEn").value,title_am:document.getElementById("movieAm").value,poster_url:document.getElementById("moviePoster").value||null,description:document.getElementById("movieDescription").value||null})});await loadAdminTab("movies");}
-  catch(error){showMessage(error.message);}
+  const button=document.getElementById("createMovieButton");
+  button.disabled=true;
+  try{
+    let posterUrl=document.getElementById("moviePoster").value.trim()||null;
+    const posterFile=document.getElementById("moviePosterFile").files[0];
+    if(posterFile){
+      if(posterFile.size>5*1024*1024)throw new Error("Poster must be under 5 MB.");
+      button.textContent="Uploading poster...";
+      const form=new FormData();form.append("file",posterFile);
+      const uploaded=await apiRequest("/admin/movies/poster-upload",{method:"POST",body:form});
+      posterUrl=uploaded.poster_url;
+    }
+    button.textContent="Saving movie...";
+    await apiRequest("/admin/movies",{method:"POST",body:JSON.stringify({
+      title_en:document.getElementById("movieEn").value,
+      title_am:document.getElementById("movieAm").value,
+      poster_url:posterUrl,
+      description:document.getElementById("movieDescription").value||null
+    })});
+    await loadAdminTab("movies");
+    showMessage("Movie saved successfully.");
+  }catch(error){showMessage(error.message);}
+  finally{button.disabled=false;button.textContent="Add Movie";}
 }
 async function createAdminScreening(){
   try{await apiRequest("/admin/screenings",{method:"POST",body:JSON.stringify({movie_id:Number(document.getElementById("screenMovie").value),starts_at:new Date(document.getElementById("screenStarts").value).toISOString(),normal_price:Number(document.getElementById("screenNormal").value),vip_price:Number(document.getElementById("screenVip").value)})});await loadAdminTab("screenings");}
