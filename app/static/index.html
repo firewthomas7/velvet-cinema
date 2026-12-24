@@ -706,7 +706,19 @@ async function loadAdminTab(tab){
     }else if(tab==="screenings"){
       const [movies,items]=await Promise.all([apiRequest("/admin/movies"),apiRequest("/admin/screenings")]);
       content.innerHTML='<h3>Screenings</h3><div class="panel"><select id="screenMovie">'+movies.map(m=>'<option value="'+m.id+'">'+adminEscape(m.title_en)+'</option>').join("")+'</select><label>Start date and time</label><input id="screenStarts" type="datetime-local"><input id="screenNormal" type="number" min="1" step="0.01" placeholder="Normal price ETB"><input id="screenVip" type="number" min="1" step="0.01" placeholder="VIP price ETB"><button class="primary" id="createScreenButton">Add Screening</button></div>';
-      items.forEach(item=>{const card=document.createElement("div");card.className="panel";const label=document.createElement("p");label.textContent="Movie #"+item.movie_id+" · "+new Date(item.starts_at).toLocaleString()+" · Normal "+item.normal_price+" ETB · VIP "+item.vip_price+" ETB · "+(item.is_active?"Active":"Inactive");card.appendChild(label);const toggle=document.createElement("button");toggle.className="language";toggle.textContent=item.is_active?"Deactivate":"Activate";toggle.onclick=async()=>{try{await apiRequest("/admin/screenings/"+item.id+"/status",{method:"PATCH",body:JSON.stringify({active:!item.is_active})});await loadAdminTab("screenings");}catch(error){showMessage(error.message);}};card.appendChild(toggle);content.appendChild(card);});
+      items.forEach(item=>{
+        const card=document.createElement("div");card.className="panel";
+        const label=document.createElement("p");label.textContent="Movie #"+item.movie_id+" · "+new Date(item.starts_at).toLocaleString()+" · "+(item.is_active?"Active":"Inactive");card.appendChild(label);
+        const movieSelect=document.createElement("select");movieSelect.innerHTML=movies.map(m=>'<option value="'+m.id+'">'+adminEscape(m.title_en)+'</option>').join("");movieSelect.value=String(item.movie_id);
+        const date=document.createElement("input");date.type="datetime-local";const d=new Date(item.starts_at);date.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+        const normal=document.createElement("input");normal.type="number";normal.step="0.01";normal.min="1";normal.value=item.normal_price;normal.placeholder="Normal price ETB";
+        const vip=document.createElement("input");vip.type="number";vip.step="0.01";vip.min="1";vip.value=item.vip_price;vip.placeholder="VIP price ETB";
+        const save=document.createElement("button");save.className="primary";save.textContent="Save screening changes";
+        save.onclick=async()=>{try{await apiRequest("/admin/screenings/"+item.id,{method:"PUT",body:JSON.stringify({movie_id:Number(movieSelect.value),starts_at:new Date(date.value).toISOString(),normal_price:Number(normal.value),vip_price:Number(vip.value)})});await loadAdminTab("screenings");}catch(error){showMessage(error.message);}};
+        const toggle=document.createElement("button");toggle.className="language";toggle.textContent=item.is_active?"Deactivate":"Activate";
+        toggle.onclick=async()=>{try{await apiRequest("/admin/screenings/"+item.id+"/status",{method:"PATCH",body:JSON.stringify({active:!item.is_active})});await loadAdminTab("screenings");}catch(error){showMessage(error.message);}};
+        card.append(movieSelect,date,normal,vip,save,toggle);content.appendChild(card);
+      });
       document.getElementById("createScreenButton").onclick=createAdminScreening;
     }else if(tab==="seats"){
       const rows=await apiRequest("/admin/seats/layout");
