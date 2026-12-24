@@ -639,7 +639,7 @@ function renderAdminTabs(){
   tabs.innerHTML="";
   adminTabDefinitions.forEach(([key,label,permission])=>{
     if(permission && !adminAllowed(permission) && !(key==="bookings" && adminAllowed("manage_bookings")))return;
-    if((key==="staff" || key==="settings") && !adminProfile.is_superadmin)return;
+    if(key==="staff" && !adminProfile.is_superadmin)return;
     const button=document.createElement("button");
     button.textContent=label;
     button.className=key===activeAdminTab?"primary":"language";
@@ -768,6 +768,7 @@ async function loadAdminTab(tab){
       const summary=await apiRequest("/admin/reports/summary");
       content.innerHTML='<h3>Reports</h3><div class="panel"><pre style="white-space:pre-wrap">'+adminEscape(JSON.stringify(summary,null,2))+'</pre><button class="primary" id="downloadReportButton">Download Excel</button></div>';
       document.getElementById("downloadReportButton").onclick=downloadAdminReport;
+      if(!adminAllowed("export_reports"))document.getElementById("downloadReportButton").remove();
     }
   }catch(error){content.innerHTML='<p class="panel">'+adminEscape(error.message)+'</p>';}
 }
@@ -826,6 +827,7 @@ await loadTickets();
 
 setLanguage();
 loadMovies();
+checkAdminAccess();
 </script>
 </body>
 </html>
