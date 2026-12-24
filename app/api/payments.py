@@ -78,6 +78,47 @@ def view_payment_screenshot(
         raise HTTPException(503, str(error))
 
 
+@router.get("/history")
+def list_payment_history(
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Return recent payment decisions for the admin payment workspace."""
+    require_permission(db, user, "verify_payments")
+    rows = db.execute(
+        select(Payment, Booking, User, Screening, Movie, PaymentMethod)
+        .join(Booking, Booking.id == Payment.booking_id)
+        .join(User, User.id == Booking.user_id)
+        .join(Screening, Screening.id == Booking.screening_id)
+        .join(Movie, Movie.id == Screening.movie_id)
+        .join(PaymentMethod, PaymentMethod.id == Payment.method_id)
+        .order_by(Payment.created_at.desc())
+        .limit(300)
+    ).all()
+    return [
+        {
+            "payment_id": payment.id,
+            "booking_number": booking.booking_number,
+            "customer_name": customer.first_name,
+            "customer_phone": customer.phone,
+            "customer_telegram_id": customer.telegram_id,
+            "movie_title": movie.title_en,
+            "screening_starts_at": screening.starts_at.isoformat(),
+            "amount": str(payment.amount),
+            "payment_method": method.name,
+            "account_name": method.account_name,
+            "account_number": method.account_number,
+            "transaction_reference": payment.transaction_reference,
+            "screenshot_key": payment.screenshot_key,
+            "status": payment.status,
+            "review_note": payment.review_note,
+            "submitted_at": payment.created_at.isoformat(),
+            "reviewed_at": payment.reviewed_at.isoformat() if payment.reviewed_at else None,
+        }
+        for payment, booking, customer, screening, movie, method in rows
+    ]
+
+
 @router.get("/pending")
 def list_pending_payments(
     db: Session = Depends(get_db),
