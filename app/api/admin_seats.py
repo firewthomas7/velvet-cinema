@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.database.session import get_db
-from app.services.permissions import is_superadmin
+from app.services.permissions import has_permission, is_superadmin
 from app.services.seats import (
     create_row,
     rename_row,
@@ -19,9 +19,9 @@ from app.services.seats import (
 router = APIRouter(prefix="/admin/seats", tags=["Seat Management"])
 
 
-def require_superadmin(user):
-    if not is_superadmin(user.telegram_id):
-        raise HTTPException(status_code=403, detail="Superadmin access required.")
+def require_seat_permission(db, user):
+    if not is_superadmin(user.telegram_id) and not has_permission(db, user.telegram_id, "manage_seats"):
+        raise HTTPException(status_code=403, detail="Seat management permission required.")
 
 
 class RowCreate(BaseModel):
@@ -52,7 +52,7 @@ def get_layout(
     db: Session = Depends(get_db),
     user=Depends(get_current_user),
 ):
-    require_superadmin(user)
+    require_seat_permission(db, user)
     return list_seating_layout(db)
 
 
