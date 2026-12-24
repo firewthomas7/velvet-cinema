@@ -2,13 +2,15 @@
 from datetime import datetime
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File\nfrom fastapi.responses import Response
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
 from app.database.session import get_db
-from app.services.permissions import has_permission, is_superadmin\nfrom app.services.storage import upload_movie_poster, get_movie_poster
+from app.services.permissions import has_permission, is_superadmin
+from app.services.storage import upload_movie_poster, get_movie_poster
 from app.services.movies import (
     add_movie,
     update_movie,
