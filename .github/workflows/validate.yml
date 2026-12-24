@@ -21,6 +21,12 @@ jobs:
       - name: Check Python syntax
         run: python -m compileall -q app
 
+      - name: Install application dependencies
+        run: pip install -r requirements.txt
+
+      - name: Import FastAPI application and register routes
+        run: python -c "from app.main import app; print(f'Loaded {len(app.routes)} routes')"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
