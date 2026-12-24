@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from fastapi import UploadFile, File
-from app.services.storage import upload_payment_screenshot
+from app.services.storage import upload_payment_screenshot, create_payment_screenshot_url
 
 from app.api.dependencies import get_current_user
 from app.database.session import get_db
@@ -50,6 +50,25 @@ def require_permission(db, user, permission):
     if not has_permission(db, user.telegram_id, permission):
         raise HTTPException(403, "Permission denied")
 
+
+
+
+@router.get("/{payment_id}/screenshot")
+def view_payment_screenshot(
+    payment_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    require_permission(db, user, "verify_payments")
+    payment = db.get(Payment, payment_id)
+    if not payment or not payment.screenshot_key:
+        raise HTTPException(404, "Payment screenshot not found")
+    try:
+        return {"url": create_payment_screenshot_url(payment.screenshot_key)}
+    except ValueError as error:
+        raise HTTPException(400, str(error))
+    except RuntimeError as error:
+        raise HTTPException(503, str(error))
 
 
 @router.get("/pending")
