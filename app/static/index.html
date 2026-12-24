@@ -670,8 +670,26 @@ async function loadAdminTab(tab){
     }else if(tab==="seats"){
       const rows=await apiRequest("/admin/seats/layout");
       content.innerHTML='<h3>Seat Layout</h3><div class="panel"><input id="newRowName" placeholder="New row name (e.g. A)"><button class="primary" id="addSeatRow">Add Row</button></div>';
-      rows.forEach(row=>{const card=document.createElement("div");card.className="panel";card.textContent=JSON.stringify(row);content.appendChild(card);});
-      document.getElementById("addSeatRow").onclick=async()=>{await apiRequest("/admin/seats/rows",{method:"POST",body:JSON.stringify({name:document.getElementById("newRowName").value,sort_order:rows.length})});await loadAdminTab("seats");};
+      rows.forEach(row=>{
+        const card=document.createElement("div");card.className="panel";
+        const heading=document.createElement("h3");heading.textContent="Row "+row.row_name;card.appendChild(heading);
+        const rename=document.createElement("input");rename.value=row.row_name;rename.placeholder="Row name";card.appendChild(rename);
+        const renameButton=document.createElement("button");renameButton.className="language";renameButton.textContent="Rename row";renameButton.onclick=async()=>{try{await apiRequest("/admin/seats/rows/"+row.row_id,{method:"PATCH",body:JSON.stringify({name:rename.value})});await loadAdminTab("seats");}catch(error){showMessage(error.message);}};card.appendChild(renameButton);
+        const deleteButton=document.createElement("button");deleteButton.className="language";deleteButton.textContent="Delete empty row";deleteButton.onclick=async()=>{try{await apiRequest("/admin/seats/rows/"+row.row_id,{method:"DELETE"});await loadAdminTab("seats");}catch(error){showMessage(error.message);}};card.appendChild(deleteButton);
+        const seatList=document.createElement("div");seatList.style.display="flex";seatList.style.flexWrap="wrap";seatList.style.gap="7px";seatList.style.margin="12px 0";
+        row.seats.forEach(seat=>{
+          const wrap=document.createElement("div");wrap.style.background="#292832";wrap.style.padding="8px";wrap.style.borderRadius="8px";
+          const label=document.createElement("div");label.textContent=row.row_name+seat.number+" · "+seat.category+(seat.is_active?"":" · Disabled");wrap.appendChild(label);
+          const category=document.createElement("button");category.className="language";category.textContent="Toggle VIP/Normal";category.onclick=async()=>{try{await apiRequest("/admin/seats/chairs/"+seat.id+"/category",{method:"PATCH",body:JSON.stringify({category:seat.category==="vip"?"normal":"vip"})});await loadAdminTab("seats");}catch(error){showMessage(error.message);}};wrap.appendChild(category);
+          const status=document.createElement("button");status.className="language";status.textContent=seat.is_active?"Disable":"Enable";status.onclick=async()=>{try{await apiRequest("/admin/seats/chairs/"+seat.id+"/status",{method:"PATCH",body:JSON.stringify({active:!seat.is_active})});await loadAdminTab("seats");}catch(error){showMessage(error.message);}};wrap.appendChild(status);
+          seatList.appendChild(wrap);
+        });
+        card.appendChild(seatList);
+        const seatNumber=document.createElement("input");seatNumber.type="number";seatNumber.min="1";seatNumber.placeholder="Seat number";card.appendChild(seatNumber);
+        const addSeat=document.createElement("button");addSeat.className="primary";addSeat.textContent="Add seat";addSeat.onclick=async()=>{try{await apiRequest("/admin/seats/chairs",{method:"POST",body:JSON.stringify({row_id:row.row_id,number:Number(seatNumber.value),category:"normal"})});await loadAdminTab("seats");}catch(error){showMessage(error.message);}};card.appendChild(addSeat);
+        content.appendChild(card);
+      });
+      document.getElementById("addSeatRow").onclick=async()=>{try{await apiRequest("/admin/seats/rows",{method:"POST",body:JSON.stringify({name:document.getElementById("newRowName").value,sort_order:rows.length})});await loadAdminTab("seats");}catch(error){showMessage(error.message);}};
     }else if(tab==="staff"){
       const [staff,permissions]=await Promise.all([apiRequest("/admin/staff"),apiRequest("/admin/staff/permissions")]);
       content.innerHTML='<h3>Staff Accounts</h3><div class="panel"><input id="staffTelegramId" type="number" placeholder="Staff Telegram user ID"><input id="staffName" placeholder="Staff full name"><button class="primary" id="addStaffButton">Add Staff</button></div>';
