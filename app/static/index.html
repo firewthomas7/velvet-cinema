@@ -603,6 +603,19 @@ function adminEscape(value){
 function adminAllowed(permission){
   return !!adminProfile && (adminProfile.is_superadmin || !!adminProfile.permissions?.[permission]);
 }
+
+async function checkAdminAccess(){
+  try{
+    const profile=await apiRequest("/admin/me");
+    if(profile.is_admin){
+      adminProfile=profile;
+      document.getElementById("adminButton").classList.remove("hidden");
+    }
+  }catch(error){
+    // Customers without admin access keep the normal cinema interface.
+  }
+}
+
 async function openAdminDashboard(){
   showPage("adminPage");
   const content=document.getElementById("adminContent");
@@ -755,6 +768,7 @@ async function downloadAdminReport(){
 language=language==="en"?"am":"en";
 setLanguage();
 loadMovies();
+checkAdminAccess();
 };
 
 document.getElementById("backButton").onclick=()=>showPage("homePage");
