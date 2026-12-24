@@ -13,6 +13,7 @@ from app.database.session import engine, create_tables
 import app.models
 
 from app.api.admin_seats import router as admin_seats_router
+from app.api.admin_dashboard import router as admin_dashboard_router
 from app.api.admin_movies import router as admin_movies_router
 from app.api.customer_bookings import router as customer_bookings_router
 from app.api.admin_staff import router as admin_staff_router
@@ -72,6 +73,7 @@ def mini_app():
 
 
 # Customer and administration APIs
+app.include_router(admin_dashboard_router)
 app.include_router(admin_seats_router)
 app.include_router(admin_movies_router)
 app.include_router(customer_bookings_router)
