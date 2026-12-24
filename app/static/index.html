@@ -785,7 +785,7 @@ async function loadAdminTab(tab){
     }else if(tab==="audit"){
       const events=await apiRequest("/admin/audit");
       content.innerHTML="<h3>Recent Audit Events (latest 200)</h3>";
-      if(!events.length)content.innerHTML+="<p class=\\"muted\\">No audit events recorded.</p>";
+      if(!events.length)content.innerHTML+='<p class="muted">No audit events recorded.</p>';
       events.forEach(event=>{
         const card=document.createElement("div");card.className="panel";
         const heading=document.createElement("h3");heading.textContent=event.action;
