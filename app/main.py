@@ -1,4 +1,3 @@
-
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -6,7 +5,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import text
+from sqlalchemy import inspect
 
 from app.core.config import APP_NAME
 from app.database.session import engine, create_tables
@@ -91,25 +90,32 @@ app.include_router(customer_tickets_router)
 @app.get("/health")
 def health():
     try:
-        with engine.connect() as connection:
-            database_name = connection.execute(
-                text("SELECT current_database()")
-            ).scalar()
+        database_inspector = inspect(engine)
+        bookings_table_exists = database_inspector.has_table("bookings")
 
-            bookings_table = connection.execute(
-                text("SELECT to_regclass('public.bookings')")
-            ).scalar()
+        if not bookings_table_exists:
+            return {
+                "status": "database_error",
+                "app": APP_NAME,
+                "database_driver": engine.dialect.name,
+                "detail": "Required bookings table is missing",
+            }
 
         return {
             "status": "healthy",
             "app": APP_NAME,
             "database_driver": engine.dialect.name,
-            "database_name": database_name,
-            "bookings_table_exists": bookings_table is not None,
+            "bookings_table_exists": True,
         }
 
     except Exception:
-        return {
-            "status": "database_error",
-            "app": APP_NAME,
-        }
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "database_error",
+                "app": APP_NAME,
+                "detail": "Database health check failed",
+            },
+        )
