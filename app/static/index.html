@@ -662,7 +662,7 @@ async function loadAdminTab(tab){
     }else if(tab==="scan"){
       content.innerHTML='<h3>Ticket Check-in</h3><div class="panel"><p>Scan the customer QR code with your scanner, or paste its QR token below.</p><input id="ticketQrToken" placeholder="Paste QR ticket token"><button class="primary" id="scanTicketButton">Verify & Check In</button><div id="scanResult"></div></div>';
       document.getElementById("scanTicketButton").onclick=async()=>{const result=document.getElementById("scanResult");try{const data=await apiRequest("/admin/tickets/scan",{method:"POST",body:JSON.stringify({qr_token:document.getElementById("ticketQrToken").value.trim()})});result.textContent="Accepted · "+data.booking_number;}catch(error){result.textContent=error.message;}};
-    }else if(tab==="payments"{
+    }else if(tab==="payments"){
       const items=await apiRequest("/payments/pending");
       content.innerHTML='<h3>Pending Payments ('+items.length+')</h3>';
       if(!items.length)content.innerHTML+='<p class="muted">No payments waiting for review.</p>';
