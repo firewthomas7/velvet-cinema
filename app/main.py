@@ -8,6 +8,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import APP_NAME
+from app.database.session import create_tables
+import app.models
+
 from app.api.admin_seats import router as admin_seats_router
 from app.api.admin_movies import router as admin_movies_router
 from app.api.customer_bookings import router as customer_bookings_router
@@ -19,13 +22,15 @@ from app.api.admin_settings import router as admin_settings_router
 from app.api.admin_tickets import router as admin_tickets_router
 from app.api.customer_tickets import router as customer_tickets_router
 
-
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Initialize database tables before starting background tasks.
+    create_tables()
+
     task = asyncio.create_task(expiry_worker())
 
     yield
@@ -38,16 +43,9 @@ async def lifespan(app: FastAPI):
         pass
 
 
-app = FastAPI(
-    title=APP_NAME,
-    lifespan=lifespan,
-)
+app = FastAPI(title=APP_NAME, lifespan=lifespan)
 
-app.mount(
-    "/static",
-    StaticFiles(directory=STATIC_DIR),
-    name="static",
-)
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.get("/", include_in_schema=False)
@@ -68,7 +66,4 @@ app.include_router(customer_tickets_router)
 
 @app.get("/health")
 def health():
-    return {
-        "status": "healthy",
-        "app": APP_NAME,
-    }
+    return {"status": "healthy", "app": APP_NAME}
