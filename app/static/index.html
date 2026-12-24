@@ -50,6 +50,67 @@ input[type=file]{font-size:13px}
 .hidden{display:none}
 .ticket{background:#202027;padding:15px;border-radius:12px;margin-bottom:12px}
 a{color:#e8b86d}
+
+/* Premium Velvet Cinema administration experience */
+#adminPage{max-width:1440px;margin:0 auto;padding:4px 0 28px}
+.admin-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 20px;background:linear-gradient(135deg,#24232b,#17171d);border:1px solid #39343b;border-radius:18px}
+.admin-brandline{display:flex;align-items:center;gap:12px}
+.admin-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#f0c27b,#b77b37);display:grid;place-items:center;color:#17130e;font-size:21px;font-weight:900}
+.admin-topbar h2{margin:0;color:#fff;font-size:20px;letter-spacing:.02em}
+.admin-topbar p{margin:4px 0 0;font-size:12px}
+.admin-tabs{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:12px 2px 14px;scrollbar-width:thin}
+.admin-tabs button{width:auto;min-width:max-content;background:#222129;color:#c8c5cd;border:1px solid #383640;padding:11px 14px;border-radius:11px;font-size:12px}
+.admin-tabs button.primary{background:#e7b96f;color:#1a1712;border-color:#e7b96f}
+.admin-workspace{min-height:360px}
+.admin-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 16px}
+.admin-page-heading h3{font-size:22px;color:#fff;margin:0}
+.admin-page-heading p{color:#9995a0;font-size:12px;margin:5px 0 0}
+.admin-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.admin-metric{background:linear-gradient(145deg,#25242c,#1d1c23);border:1px solid #383640;border-radius:15px;padding:16px;min-width:0}
+.admin-metric .metric-label{font-size:11px;color:#aaa5b0;text-transform:uppercase;letter-spacing:.08em}
+.admin-metric strong{display:block;font-size:25px;color:#f3d19a;margin-top:8px;overflow-wrap:anywhere}
+.admin-metric small{display:block;color:#8d8993;margin-top:4px}
+.admin-grid-2{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.admin-card{background:#201f26;border:1px solid #383640;border-radius:15px;padding:16px;margin:12px 0;min-width:0}
+.admin-card h4{margin:0 0 12px;color:#f0c987;font-size:14px}
+.admin-list{display:grid;gap:9px}
+.admin-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #34323a;font-size:13px}
+.admin-row:last-child{border-bottom:0}
+.admin-muted{color:#9b97a1;font-size:12px}
+.admin-badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700;text-transform:capitalize;background:#34323a;color:#d7d3dc}
+.admin-badge.approved,.admin-badge.confirmed,.admin-badge.active{background:#173c2d;color:#8de0b3}
+.admin-badge.submitted,.admin-badge.held,.admin-badge.pending{background:#49391e;color:#f3ce83}
+.admin-badge.rejected,.admin-badge.cancelled,.admin-badge.expired{background:#48252a;color:#f1a0a6}
+.admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin-actions button{width:auto;min-width:100px}
+.admin-filterbar{display:flex;gap:7px;overflow-x:auto;padding:4px 0 12px}
+.admin-filterbar button{width:auto;background:#292832;color:#c9c5ce;padding:9px 13px;font-size:12px}
+.admin-filterbar button.active{background:#e7b96f;color:#1b1711}
+.admin-table-wrap{overflow-x:auto;border:1px solid #383640;border-radius:13px}
+.admin-table{width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+.admin-table th,.admin-table td{padding:12px;text-align:left;border-bottom:1px solid #37353d}
+.admin-table th{color:#c9a875;background:#27252d;font-size:10px;text-transform:uppercase;letter-spacing:.07em}
+.admin-table td{color:#e5e1e9}
+.admin-poster-row{display:flex;align-items:center;gap:12px}
+.admin-poster{width:58px;height:82px;object-fit:cover;border-radius:8px;background:#34323a;border:1px solid #4a4650}
+.admin-poster-placeholder{width:58px;height:82px;display:grid;place-items:center;background:#302e37;border-radius:8px;color:#888}
+.admin-field{display:grid;gap:6px;margin:10px 0}
+.admin-field label{font-size:12px;color:#c4bfca}
+.admin-field input,.admin-field textarea,.admin-field select{margin:0}
+.admin-preview{width:112px;aspect-ratio:2/3;object-fit:cover;border-radius:10px;background:#302e37;border:1px solid #494550}
+.admin-timeline{border-left:2px solid #5a4932;margin:12px 0 12px 8px;padding-left:18px}
+.admin-event{position:relative;padding:0 0 18px}
+.admin-event:before{content:"";position:absolute;left:-25px;top:4px;width:10px;height:10px;border-radius:50%;background:#e7b96f;box-shadow:0 0 0 4px #302a23}
+.admin-event strong{font-size:13px;color:#f0eaf2}
+.admin-event p{margin:5px 0;color:#aaa5b0;font-size:12px;overflow-wrap:anywhere}
+.admin-event time{font-size:11px;color:#88838e}
+.admin-empty{text-align:center;padding:34px 15px;color:#a6a1ad;background:#201f26;border:1px dashed #48444e;border-radius:14px}
+.admin-image-view{width:100%;max-width:380px;max-height:520px;object-fit:contain;background:#111;border-radius:12px;margin-top:10px}
+.admin-subnav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-subnav button{width:auto}
+@media(max-width:760px){body{padding:12px}.admin-topbar{padding:14px}.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-metric{padding:12px}.admin-metric strong{font-size:21px}.admin-grid-2{grid-template-columns:1fr}.admin-page-heading h3{font-size:19px}.admin-tabs button{padding:10px 12px}.admin-topbar h2{font-size:17px}}
+@media(min-width:1000px){#adminPage{padding:14px 24px}.admin-tabs{flex-wrap:wrap;overflow:visible}.admin-tabs button{font-size:13px}.admin-metric strong{font-size:30px}}
+
 </style>
 </head>
 
@@ -113,13 +174,15 @@ a{color:#e8b86d}
 
 
 <section id="adminPage" class="hidden">
-  <div style="display:flex;justify-content:space-between;align-items:center">
-    <h2>Management Dashboard</h2>
-    <button class="language" id="adminRefreshButton">Refresh</button>
+  <div class="admin-topbar">
+    <div class="admin-brandline">
+      <div class="admin-mark">V</div>
+      <div><h2>VELVET <span style="color:#e7b96f">CINEMA</span></h2><p class="muted" id="adminRoleLabel">Management workspace</p></div>
+    </div>
+    <button class="language" id="adminRefreshButton" style="width:auto">↻ Refresh</button>
   </div>
-  <p class="muted" id="adminRoleLabel"></p>
-  <div id="adminTabs" class="bottom-nav" style="flex-wrap:wrap;gap:6px;margin:12px 0"></div>
-  <div id="adminContent"></div>
+  <nav id="adminTabs" class="admin-tabs" aria-label="Management sections"></nav>
+  <div id="adminContent" class="admin-workspace"></div>
 </section>
 
 <div id="message"></div>
@@ -608,6 +671,31 @@ const adminTabDefinitions=[
 function adminEscape(value){
   return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
+function adminStatusBadge(status){
+  const value=String(status||"unknown").toLowerCase();
+  const label=value.replaceAll("_"," ");
+  return '<span class="admin-badge '+adminEscape(value)+'">'+adminEscape(label)+'</span>';
+}
+function adminPageHeading(title,subtitle,action){
+  return '<div class="admin-page-heading"><div><h3>'+title+'</h3><p>'+subtitle+'</p></div>'+(action||'')+'</div>';
+}
+function adminHumanAction(event,details){
+  const booking=details?.booking_number;
+  const map={
+    payment_approved:"Payment approved",
+    payment_rejected:"Payment rejected",
+    booking_cancelled_by_staff:"Booking cancelled by staff",
+    booking_created:"Booking created",
+    ticket_checked_in:"Ticket checked in",
+    movie_created:"Movie added",
+    movie_updated:"Movie updated",
+    screening_created:"Screening created"
+  };
+  let title=map[event.action]||String(event.action||"System activity").replaceAll("_"," ");
+  if(booking)title+=" · "+booking;
+  else if(event.entity_type&&event.entity_id)title+=" · "+event.entity_type+" #"+event.entity_id;
+  return title;
+}
 function adminAllowed(permission){
   return !!adminProfile && (adminProfile.is_superadmin || !!adminProfile.permissions?.[permission]);
 }
@@ -643,13 +731,16 @@ async function openAdminDashboard(){
 }
 function renderAdminTabs(){
   const tabs=document.getElementById("adminTabs");
+  tabs.className="admin-tabs";
   tabs.innerHTML="";
+  const icons={overview:"▦",bookings:"▤",payments:"◈",scan:"▣",movies:"▧",screenings:"◷",seats:"▦",staff:"♙",methods:"＄",settings:"⚙",reports:"▥",audit:"◷"};
   adminTabDefinitions.forEach(([key,label,permission])=>{
     if(permission && !adminAllowed(permission) && !(key==="bookings" && adminAllowed("manage_bookings")))return;
     if((key==="staff" || key==="audit") && !adminProfile.is_superadmin)return;
     const button=document.createElement("button");
-    button.textContent=label;
-    button.className=key===activeAdminTab?"primary":"language";
+    button.textContent=(icons[key]||"•")+"  "+label;
+    button.className=key===activeAdminTab?"primary":"";
+    button.setAttribute("aria-current",key===activeAdminTab?"page":"false");
     button.onclick=()=>{activeAdminTab=key;renderAdminTabs();loadAdminTab(key);};
     tabs.appendChild(button);
   });
@@ -661,11 +752,11 @@ async function loadAdminTab(tab){
   try{
     if(tab==="bookings"){
       const items=await apiRequest("/admin/bookings");
-      content.innerHTML="<h3>Recent Bookings (latest 300)</h3>";
+      content.innerHTML=adminPageHeading("Bookings","Track reservations, customer contact details and seat status · latest 300");
       if(!items.length)content.innerHTML+="<p class=\"muted\">No bookings found.</p>";
       items.forEach(item=>{
         const card=document.createElement("div");card.className="panel";
-        card.innerHTML="<h3>"+adminEscape(item.customer_name)+" · "+adminEscape(item.total_amount)+" ETB</h3><p>Booking: "+adminEscape(item.booking_number)+"</p><p>Movie: "+adminEscape(item.movie_title)+"</p><p>Screening: "+adminEscape(new Date(item.starts_at).toLocaleString())+"</p><p>Status: "+adminEscape(item.status)+"</p><p>Created: "+adminEscape(new Date(item.created_at).toLocaleString())+"</p>";
+        card.innerHTML='<div class="admin-subnav"><h3>'+adminEscape(item.customer_name)+' · '+adminEscape(item.total_amount)+' ETB</h3>'+adminStatusBadge(item.status)+'</div><p class="admin-muted">Booking '+adminEscape(item.booking_number)+'</p><p>🎬 '+adminEscape(item.movie_title)+'</p><p>◷ '+adminEscape(new Date(item.starts_at).toLocaleString())+'</p><p>📱 '+adminEscape(item.customer_phone||"Phone not shared")+' · Telegram @'+adminEscape(item.customer_username||"not set")+'</p><p class="admin-muted">Created '+adminEscape(new Date(item.created_at).toLocaleString())+'</p>';
         if(item.status==="held" && adminAllowed("manage_bookings")){
           const cancel=document.createElement("button");cancel.className="language";cancel.textContent="Cancel unpaid hold";
           cancel.onclick=async()=>{if(!confirm("Cancel this unpaid booking and release its seats?"))return;try{await apiRequest("/admin/bookings/"+encodeURIComponent(item.booking_number)+"/cancel",{method:"POST"});await loadAdminTab("bookings");}catch(error){showMessage(error.message);}};
@@ -675,39 +766,82 @@ async function loadAdminTab(tab){
       });
     }else if(tab==="overview"){
       const summary=await apiRequest("/admin/reports/summary");
-      content.innerHTML='<div class="panel"><h3>Booking Summary</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+adminEscape(JSON.stringify(summary,null,2))+'</pre></div>';
+      const metrics=[
+        ["Total bookings",summary.total_bookings,"All reservations"],
+        ["Confirmed",summary.confirmed,"Tickets issued"],
+        ["Awaiting review",summary.pending,"Payment or seat holds"],
+        ["Revenue",Number(summary.total_revenue||0).toLocaleString()+" ETB","Approved payments"]
+      ];
+      content.innerHTML=adminPageHeading("Overview","Your cinema at a glance · live booking and payment totals")+
+        '<div class="admin-metrics">'+metrics.map((m,i)=>'<div class="admin-metric"><span class="metric-label">'+m[0]+'</span><strong>'+m[1]+'</strong><small>'+m[2]+'</small></div>').join("")+'</div>'+
+        '<div class="admin-grid-2"><section class="admin-card"><h4>Booking health</h4><div class="admin-list">'+
+        '<div class="admin-row"><span>Confirmed</span>'+adminStatusBadge("confirmed")+' <strong>'+summary.confirmed+'</strong></div>'+
+        '<div class="admin-row"><span>Pending</span>'+adminStatusBadge("pending")+' <strong>'+summary.pending+'</strong></div>'+
+        '<div class="admin-row"><span>Rejected</span>'+adminStatusBadge("rejected")+' <strong>'+summary.rejected+'</strong></div>'+
+        '<div class="admin-row"><span>Expired</span>'+adminStatusBadge("expired")+' <strong>'+summary.expired+'</strong></div>'+
+        '</div></section><section class="admin-card"><h4>Quick actions</h4><div class="admin-list">'+
+        '<div class="admin-row"><span>Review customer payments</span><button class="primary" style="width:auto" onclick="activeAdminTab=\'payments\';renderAdminTabs();loadAdminTab(\'payments\')">Open payments</button></div>'+
+        '<div class="admin-row"><span>Manage movie listings</span><button class="language" style="width:auto" onclick="activeAdminTab=\'movies\';renderAdminTabs();loadAdminTab(\'movies\')">Manage movies</button></div>'+
+        '<div class="admin-row"><span>Check customer tickets</span><button class="language" style="width:auto" onclick="activeAdminTab=\'scan\';renderAdminTabs();loadAdminTab(\'scan\')">Open scanner</button></div>'+
+        '</div></section></div>';
     }else if(tab==="scan"){
       content.innerHTML='<h3>Ticket Check-in</h3><div class="panel"><p>Use your phone camera to scan a ticket QR code, or paste its token below.</p><button class="primary" id="startQrCamera">Start Camera Scanner</button><button class="language" id="stopQrCamera">Stop Camera</button><video id="qrCameraPreview" playsinline muted style="display:none;width:100%;max-width:420px;border-radius:12px;margin-top:12px"></video><p id="qrCameraStatus" class="muted"></p><input id="ticketQrToken" placeholder="Paste QR ticket token"><button class="primary" id="scanTicketButton">Verify & Check In</button><div id="scanResult"></div></div>';
       document.getElementById("scanTicketButton").onclick=()=>submitScannedTicket();
       document.getElementById("startQrCamera").onclick=startQrCamera;
       document.getElementById("stopQrCamera").onclick=stopQrCamera;
     }else if(tab==="payments"){
-      const items=await apiRequest("/payments/pending");
-      content.innerHTML='<h3>Pending Payments ('+items.length+')</h3>';
-      if(!items.length)content.innerHTML+='<p class="muted">No payments waiting for review.</p>';
-      items.forEach(item=>{
-        const card=document.createElement("div");card.className="panel";
-        card.innerHTML='<h3>'+adminEscape(item.customer_name)+' · '+adminEscape(item.amount)+' ETB</h3><p>Booking: '+adminEscape(item.booking_number)+'</p><p>Movie: '+adminEscape(item.movie_title)+'</p><p>Method: '+adminEscape(item.payment_method)+'</p><p>Transaction: '+adminEscape(item.transaction_reference)+'</p><p>Account: '+adminEscape(item.account_name)+' · '+adminEscape(item.account_number)+'</p><p class="muted">Payment proof: <button class="language show-payment-image">View Screenshot</button><div class="payment-image-area"></div><input class="review-note" placeholder="Optional rejection reason"><button class="primary approve-payment">Approve</button> <button class="language reject-payment">Reject</button>';
-        card.querySelector(".show-payment-image").onclick=async()=>{try{const data=await apiRequest("/payments/"+item.payment_id+"/screenshot");const image=document.createElement("img");image.src=data.url;image.alt="Payment screenshot";image.style.width="100%";image.style.maxWidth="420px";image.style.display="block";image.style.marginTop="12px";const area=card.querySelector(".payment-image-area");area.innerHTML="";area.appendChild(image);}catch(error){showMessage(error.message);}};
-        card.querySelector(".approve-payment").onclick=()=>reviewAdminPayment(item.payment_id,true,"");
-        card.querySelector(".reject-payment").onclick=()=>reviewAdminPayment(item.payment_id,false,card.querySelector(".review-note").value);
-        content.appendChild(card);
-      });
+      const items=await apiRequest("/payments/history");
+      let filter="submitted";
+      const renderPayments=()=>{
+        const visible=filter==="all"?items:items.filter(item=>item.status===filter);
+        content.innerHTML=adminPageHeading("Payments","Verify transfers and track every payment decision")+
+          '<div class="admin-filterbar">'+["submitted","approved","rejected","all"].map(s=>'<button class="'+(filter===s?"active":"")+'" data-filter="'+s+'">'+(s==="submitted"?"Pending":s[0].toUpperCase()+s.slice(1))+' · '+(s==="all"?items.length:items.filter(x=>x.status===s).length)+'</button>').join("")+'</div>';
+        if(!visible.length){content.innerHTML+='<div class="admin-empty">No '+(filter==="all"?"payment":filter)+" payments yet.</div>";return;}
+        visible.forEach(item=>{
+          const card=document.createElement("article");card.className="admin-card";
+          card.innerHTML='<div class="admin-subnav"><div><h4 style="margin:0 0 5px">'+adminEscape(item.customer_name)+' · '+adminEscape(item.amount)+' ETB</h4><span class="admin-muted">'+adminEscape(item.booking_number)+'</span></div>'+adminStatusBadge(item.status)+'</div>'+
+          '<div class="admin-grid-2"><div><p>🎬 '+adminEscape(item.movie_title)+'</p><p>◷ '+adminEscape(new Date(item.screening_starts_at).toLocaleString())+'</p><p>📱 '+adminEscape(item.customer_phone||"Phone not shared")+'</p></div><div><p>Method: <strong>'+adminEscape(item.payment_method)+'</strong></p><p>Reference: <strong>'+adminEscape(item.transaction_reference)+'</strong></p><p class="admin-muted">Submitted '+adminEscape(new Date(item.submitted_at).toLocaleString())+'</p></div></div>'+
+          '<p class="admin-muted">Paid to '+adminEscape(item.account_name)+' · '+adminEscape(item.account_number)+'</p>'+
+          '<div class="admin-actions"><button class="language show-payment-image">View proof</button>'+(item.status==="submitted"?'<button class="primary approve-payment">Approve & issue ticket</button><button class="language reject-payment">Reject payment</button>':'')+'</div><div class="payment-image-area"></div>';
+          card.querySelector(".show-payment-image").onclick=async()=>{try{const data=await apiRequest("/payments/"+item.payment_id+"/screenshot");const image=document.createElement("img");image.className="admin-image-view";image.src=data.url;image.alt="Payment screenshot";card.querySelector(".payment-image-area").replaceChildren(image);}catch(error){showMessage(error.message);}};
+          if(item.status==="submitted"){
+            card.querySelector(".approve-payment").onclick=()=>reviewAdminPayment(item.payment_id,true,"");
+            card.querySelector(".reject-payment").onclick=()=>{const note=prompt("Reason for rejecting this payment (optional):")||"";reviewAdminPayment(item.payment_id,false,note);};
+          }else if(item.review_note){const note=document.createElement("p");note.className="admin-muted";note.textContent="Review note: "+item.review_note;card.appendChild(note);}
+          content.appendChild(card);
+        });
+      };
+      const bindPaymentFilters=()=>content.querySelectorAll("[data-filter]").forEach(button=>button.onclick=()=>{filter=button.dataset.filter;renderPayments();bindPaymentFilters();});
+      renderPayments();
+      bindPaymentFilters();
     }else if(tab==="movies"){
       const items=await apiRequest("/admin/movies");
-      content.innerHTML='<h3>Movies</h3><div class="panel"><input id="movieEn" placeholder="Movie title (English)"><input id="movieAm" placeholder="Movie title (Amharic)"><input id="moviePoster" placeholder="Poster image URL (optional)"><label for="moviePosterFile">Or upload poster from phone/gallery (JPG, PNG, WEBP · max 5 MB)</label><input id="moviePosterFile" type="file" accept="image/jpeg,image/png,image/webp"><textarea id="movieDescription" placeholder="Description"></textarea><button class="primary" id="createMovieButton">Add Movie</button></div>';
+      content.innerHTML=adminPageHeading("Movies","Build your cinema catalogue with beautiful movie artwork")+
+      '<div class="admin-card"><h4>Add a movie</h4><div class="admin-grid-2"><div><div class="admin-field"><label>Movie title · English</label><input id="movieEn" placeholder="e.g. The Last Journey"></div><div class="admin-field"><label>Movie title · Amharic</label><input id="movieAm" placeholder="የፊልም ርዕስ"></div><div class="admin-field"><label>Movie description</label><textarea id="movieDescription" rows="3" placeholder="Short synopsis"></textarea></div><div class="admin-field"><label>Poster image · upload from phone</label><input id="moviePosterFile" type="file" accept="image/jpeg,image/png,image/webp"><small class="admin-muted">JPG, PNG or WEBP · maximum 5 MB</small></div><div class="admin-field"><label>Or use poster image URL</label><input id="moviePoster" placeholder="https://..."></div><button class="primary" id="createMovieButton">＋ Add movie to catalogue</button></div><div><p class="admin-muted">Poster preview</p><img id="moviePosterPreview" class="admin-preview" alt="Poster preview" src=""></div></div></div>';
       items.forEach(item=>{
-        const card=document.createElement("div");card.className="panel";
+        const card=document.createElement("article");card.className="admin-card";
+        card.innerHTML='<div class="admin-poster-row"><img class="admin-poster" alt="Movie poster" src="'+adminEscape(item.poster_url||"")+'"><div><strong>'+adminEscape(item.title_en)+'</strong><p class="admin-muted">'+adminEscape(item.title_am||"")+'</p>'+adminStatusBadge(item.is_active?"active":"inactive")+'</div></div>';
+        const fields=document.createElement("div");fields.className="admin-grid-2";
+        const left=document.createElement("div"),right=document.createElement("div");
         const en=document.createElement("input");en.value=item.title_en;en.placeholder="English title";
         const am=document.createElement("input");am.value=item.title_am;am.placeholder="Amharic title";
-        const poster=document.createElement("input");poster.value=item.poster_url||"";poster.placeholder="Poster image URL";
         const description=document.createElement("textarea");description.value=item.description||"";description.placeholder="Description";
-        const save=document.createElement("button");save.className="primary";save.textContent="Save movie changes";
-        save.onclick=async()=>{try{await apiRequest("/admin/movies/"+item.id,{method:"PUT",body:JSON.stringify({title_en:en.value,title_am:am.value,poster_url:poster.value||null,description:description.value||null})});await loadAdminTab("movies");}catch(error){showMessage(error.message);}};
-        const toggle=document.createElement("button");toggle.className="language";toggle.textContent=item.is_active?"Deactivate":"Activate";
+        const poster=document.createElement("input");poster.type="file";poster.accept="image/jpeg,image/png,image/webp";
+        const preview=document.createElement("img");preview.className="admin-preview";preview.alt="New poster preview";preview.src=item.poster_url||"";
+        poster.onchange=()=>{const f=poster.files[0];if(f){if(f.size>5*1024*1024){showMessage("Poster must be under 5 MB.");poster.value="";return;}preview.src=URL.createObjectURL(f);}};
+        left.append(en,am,description,poster);
+        right.append(document.createTextNode("Poster preview"),preview);
+        fields.append(left,right);card.append(fields);
+        const actions=document.createElement("div");actions.className="admin-actions";
+        const save=document.createElement("button");save.className="primary";save.textContent="Save changes";
+        save.onclick=async()=>{save.disabled=true;try{let posterUrl=item.poster_url||null;const file=poster.files[0];if(file){const form=new FormData();form.append("file",file);const uploaded=await apiRequest("/admin/movies/poster-upload",{method:"POST",body:form});posterUrl=uploaded.poster_url;}await apiRequest("/admin/movies/"+item.id,{method:"PUT",body:JSON.stringify({title_en:en.value,title_am:am.value,poster_url:posterUrl,description:description.value||null})});await loadAdminTab("movies");showMessage("Movie updated.");}catch(error){showMessage(error.message);}finally{save.disabled=false;}};
+        const toggle=document.createElement("button");toggle.className="language";toggle.textContent=item.is_active?"Archive movie":"Publish movie";
         toggle.onclick=async()=>{try{await apiRequest("/admin/movies/"+item.id+"/status",{method:"PATCH",body:JSON.stringify({active:!item.is_active})});await loadAdminTab("movies");}catch(error){showMessage(error.message);}};
-        card.append(en,am,poster,description,save,toggle);content.appendChild(card);
+        actions.append(save,toggle);card.append(actions);content.appendChild(card);
       });
+      const posterInput=document.getElementById("moviePosterFile"),posterUrlInput=document.getElementById("moviePoster"),preview=document.getElementById("moviePosterPreview");
+      posterInput.onchange=()=>{const file=posterInput.files[0];if(file){if(file.size>5*1024*1024){showMessage("Poster must be under 5 MB.");posterInput.value="";return;}preview.src=URL.createObjectURL(file);}};
+      posterUrlInput.oninput=()=>{if(posterUrlInput.value.trim())preview.src=posterUrlInput.value.trim();};
       document.getElementById("createMovieButton").onclick=createAdminMovie;
     }else if(tab==="screenings"){
       const [movies,items]=await Promise.all([apiRequest("/admin/movies"),apiRequest("/admin/screenings")]);
@@ -788,21 +922,25 @@ async function loadAdminTab(tab){
       document.getElementById("saveHoldButton").onclick=async()=>{await apiRequest("/admin/settings/hold-duration",{method:"PATCH",body:JSON.stringify({minutes:Number(document.getElementById("holdMinutes").value)})});await loadAdminTab("settings");};
     }else if(tab==="audit"){
       const events=await apiRequest("/admin/audit");
-      content.innerHTML="<h3>Recent Audit Events (latest 200)</h3>";
+      content.innerHTML=adminPageHeading("Activity log","A clear record of important staff and system actions · latest 200");
       if(!events.length)content.innerHTML+='<p class="muted">No audit events recorded.</p>';
       events.forEach(event=>{
-        const card=document.createElement("div");card.className="panel";
-        const heading=document.createElement("h3");heading.textContent=event.action;
-        const details=document.createElement("pre");details.style.whiteSpace="pre-wrap";details.style.overflowWrap="anywhere";
         let parsed=event.details;
-        try{if(parsed)parsed=JSON.parse(parsed);}catch(error){}
-        details.textContent=JSON.stringify({actor_telegram_id:event.actor_telegram_id,entity_type:event.entity_type,entity_id:event.entity_id,details:parsed},null,2);
-        const date=document.createElement("p");date.className="muted";date.textContent=event.created_at?new Date(event.created_at).toLocaleString():"";
-        card.append(heading,date,details);content.appendChild(card);
+        try{if(typeof parsed==="string")parsed=JSON.parse(parsed);}catch(error){parsed={note:String(parsed||"")};}
+        const card=document.createElement("article");card.className="admin-event";
+        const heading=document.createElement("strong");heading.textContent=adminHumanAction(event,parsed);
+        const date=document.createElement("time");date.textContent=event.created_at?new Date(event.created_at).toLocaleString():"";
+        const actor=document.createElement("p");actor.textContent="Performed by Telegram account "+event.actor_telegram_id;
+        const extra=document.createElement("p");
+        const safeDetails=Object.entries(parsed||{}).filter(([key])=>!["actor_telegram_id"].includes(key)).map(([key,value])=>key.replaceAll("_"," ")+": "+String(value)).join(" · ");
+        extra.textContent=safeDetails;
+        card.append(heading,date,actor);if(safeDetails)card.appendChild(extra);content.appendChild(card);
       });
     }else if(tab==="reports"){
       const summary=await apiRequest("/admin/reports/summary");
-      content.innerHTML='<h3>Reports</h3><div class="panel"><pre style="white-space:pre-wrap">'+adminEscape(JSON.stringify(summary,null,2))+'</pre><button class="primary" id="downloadReportButton">Download Excel</button></div>';
+      content.innerHTML=adminPageHeading("Reports","Performance snapshot and exportable booking records")+
+        '<div class="admin-metrics"><div class="admin-metric"><span class="metric-label">Bookings</span><strong>'+summary.total_bookings+'</strong><small>Total reservations</small></div><div class="admin-metric"><span class="metric-label">Confirmed</span><strong>'+summary.confirmed+'</strong><small>Tickets issued</small></div><div class="admin-metric"><span class="metric-label">Pending</span><strong>'+summary.pending+'</strong><small>Awaiting payment review</small></div><div class="admin-metric"><span class="metric-label">Revenue</span><strong>'+Number(summary.total_revenue||0).toLocaleString()+'</strong><small>ETB · approved payments</small></div></div>'+
+        '<div class="admin-card"><h4>Export reports</h4><p class="admin-muted">Download the latest booking register as an Excel workbook for accounting and operations.</p><button class="primary" id="downloadReportButton" style="max-width:260px">↓ Download Excel report</button></div>';
       document.getElementById("downloadReportButton").onclick=downloadAdminReport;
       if(!adminAllowed("export_reports"))document.getElementById("downloadReportButton").remove();
     }
@@ -869,8 +1007,12 @@ function stopQrCamera(){
 }
 
 async function reviewAdminPayment(id,approve,note){
-  try{await apiRequest("/payments/"+id+"/review",{method:"PATCH",body:JSON.stringify({approve,note})});showMessage("Payment review saved.");await loadAdminTab("payments");}
-  catch(error){showMessage(error.message);}
+  try{
+    const result=await apiRequest("/payments/"+id+"/review",{method:"PATCH",body:JSON.stringify({approve,note})});
+    showMessage(approve?"Payment approved. Booking confirmed and ticket issued.":"Payment rejected. Seats released.");
+    await loadAdminTab("payments");
+    if(result.status==="approved")setTimeout(()=>showMessage("Customer has been notified in Telegram. They can find the QR ticket in My Tickets."),900);
+  }catch(error){showMessage(error.message);}
 }
 async function createAdminMovie(){
   const button=document.getElementById("createMovieButton");

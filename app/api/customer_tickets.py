@@ -72,7 +72,8 @@ def list_customer_tickets(
 
         results.append({
             "booking_number": booking.booking_number,
-            "movie": movie.title_en if movie else "Unknown",\n            "movie_title": movie.title_en if movie else "Unknown",
+            "movie": movie.title_en if movie else "Unknown",
+            "movie_title": movie.title_en if movie else "Unknown",
             "starts_at": screening.starts_at.isoformat() if screening else None,
             "seats": [seat.seat_label for seat in seats],
             "amount": str(booking.total_amount),

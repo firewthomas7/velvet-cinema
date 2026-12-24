@@ -3,10 +3,15 @@ from telegram import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     WebAppInfo,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
 )
 from telegram.ext import (
     ContextTypes,
     CommandHandler,
+    MessageHandler,
+    filters,
 )
 
 from app.core.config import WEBAPP_URL
@@ -72,6 +77,67 @@ async def start(
         ),
     )
 
+    # Phone sharing is optional and uses Telegram's native contact permission.
+    # Telegram only sends a contact after the customer explicitly taps the button.
+    await update.effective_message.reply_text(
+        "Optional: share your phone number so our cinema team can help with booking updates.\n"
+        "Your number is private and is only visible to authorized cinema staff.",
+        reply_markup=ReplyKeyboardMarkup(
+            [[KeyboardButton("📱 Share phone number", request_contact=True)]],
+            resize_keyboard=True,
+            one_time_keyboard=True,
+        ),
+    )
+
+
+async def save_shared_contact(
+    update: Update,
+    context: ContextTypes.DEFAULT_TYPE,
+):
+    message = update.effective_message
+    sender = update.effective_user
+    contact = message.contact if message else None
+
+    if not sender or not contact:
+        return
+
+    # Reject contacts belonging to another person.
+    if contact.user_id and contact.user_id != sender.id:
+        await message.reply_text(
+            "Please share your own Telegram contact using the button.",
+            reply_markup=ReplyKeyboardRemove(),
+        )
+        return
+
+    phone = (contact.phone_number or "").strip()
+    if not phone:
+        await message.reply_text("I could not read that phone number. Please try again.")
+        return
+
+    db = SessionLocal()
+    try:
+        customer = db.query(User).filter(User.telegram_id == sender.id).first()
+        if customer is None:
+            customer = User(
+                telegram_id=sender.id,
+                first_name=sender.first_name or "Customer",
+                username=sender.username,
+                phone=phone,
+            )
+            db.add(customer)
+        else:
+            customer.phone = phone
+            customer.first_name = sender.first_name or customer.first_name
+            customer.username = sender.username
+        db.commit()
+    finally:
+        db.close()
+
+    await message.reply_text(
+        "✅ Phone number saved securely. You can open Velvet Cinema to book tickets.",
+        reply_markup=ReplyKeyboardRemove(),
+    )
+
 
 async def help_command(
     update: Update,
@@ -114,3 +180,4 @@ def register_handlers(application):
     application.add_handler(CommandHandler("start", start))
     application.add_handler(CommandHandler("help", help_command))
     application.add_handler(CommandHandler("mytickets", mytickets))
+    application.add_handler(MessageHandler(filters.CONTACT, save_shared_contact))
